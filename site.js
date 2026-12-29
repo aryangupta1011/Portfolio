@@ -26,21 +26,14 @@ get("header").innerHTML = `
       </svg>
     </button>
   </div><canvas class="scale" aria-hidden="true"></canvas><span class="rail" aria-hidden="true"><i></i></span>`;
-document.body.id = 'top';
 get("footer").innerHTML = `
   <h2>Get in touch</h2>
   <p>I’m currently exploring Summer 2027 opportunities. If you’re working on something interesting, I’d love to hear about it.</p>
   <div class="contact-links">
     <a href="mailto:gupta.aryan1011@gmail.com">gupta.aryan1011@gmail.com ↗</a>
     <a href="https://www.linkedin.com/in/aryangupta051011/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-    <button class="resume">View résumé</button>
-  </div>
-  <a class="to-top" href="#top">Back to top
-    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" aria-hidden="true">
-      <circle cx="13" cy="13" r="12.5"/>
-      <path d="M13 18.5V7.5M8.5 12L13 7.5 17.5 12" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </a>`;
+    <button class="resume">View Resume</button>
+  </div>`;
 
 function appearance() {
   root.dataset.theme = preference === "system" ? (system.matches ? "dark" : "light") : preference;
