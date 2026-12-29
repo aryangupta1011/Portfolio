@@ -153,7 +153,7 @@ function resumeViewer() {
   get('.resume').onclick = () => {
     dialog.showModal();
     if (navigator.pdfViewerEnabled && !matchMedia('(pointer:coarse)').matches) {
-      pane.innerHTML = `<iframe title="Aryan Gupta résumé PDF" src="${file}#view=FitH&navpanes=0"></iframe>`;
+      pane.innerHTML = `<iframe title="Aryan Gupta résumé PDF" src="${file}#toolbar=0&navpanes=0&view=FitH"></iframe>`;
     } else {
       pane.innerHTML = `<button class="zoom">Zoom in</button>` +
         [1,2].map(n=>`<img src="${base}resume-${n}.webp" alt="Résumé page ${n} of 2">`).join('');
