@@ -251,7 +251,7 @@ function drawScale() {
     if(!pending) pending = requestAnimationFrame(paint);
   }
   addEventListener('scroll',queue,{passive:true});
-  const observer = new ResizeObserver(measure);
+  const observer = new ResizeObserver(() => requestAnimationFrame(measure));
   observer.observe(document.body);
   if (title) observer.observe(title);
   addEventListener('resize', () => {

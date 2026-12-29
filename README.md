@@ -34,3 +34,7 @@ Cloudflare Pages deploys each push to main to https://aryg.dev from the Portfoli
     mkdir -p dist && cp -R index.html site.js instrument.js style.css projects dist/
 
 The output directory is dist. Put project media under projects/ or extend the Cloudflare build command when adding new top-level assets. DNS for project subdomains is managed separately.
+
+## Performance mode
+
+Hold the center of the home dial for 2.6 seconds to enter or two seconds to exit (pointer or focused Space/Enter). Both modes share the same interactive dots. The gauge and segmented header replay OpenF1 Monaco 2026 lap 74 (session 11299, Lewis Hamilton, driver 44) at original speed using every fourth sample. Exit with Escape, the header close button or another hold. The mode is page-local. Reduced motion skips the pulse and continuous playback. The title and dots pulse in sequence over 335 ms, reversing on exit.
