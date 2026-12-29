@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adaptive Desk Lamp — Aryan Gupta</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../site.js" defer></script>
+</head>
+<body data-project="04">
+<header></header>
+<main>
+  <article>
+    <a class="back" href="../index.html#work">← All projects</a>
+    <h1>Adaptive Desk Lamp</h1>
+    <p>I combined distance and light sensors so a desk lamp could adjust its brightness as someone moved or the room lighting changed.</p>
+    <div class="context">Embedded systems · Fall 2026<br>ESP32 · C++ · PlatformIO · I²C · ADC · PWM</div>
+    <figure>
+      <svg class="preview" data-art="04" viewBox="0 0 220 70" aria-hidden="true"></svg>
+      <figcaption><strong>Distance + ambient light → Brightness</strong>The changing beam illustrates the lamp’s response to sensor input.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>Two questions for a lamp</h2>
+      <p>How much light is already reaching the desk? How close is the person using it? A single light sensor can answer the first question, but it cannot tell whether someone is sitting nearby. I built an ESP32 lighting controller that takes both measurements into account.</p>
+    </section>
+    <section class="copy">
+      <h2>Reading two kinds of sensor</h2>
+      <p>I integrated a VL53L0X time-of-flight sensor over I²C to measure distance. The sensor estimates range from the travel time of reflected light and provides a digital reading to the controller.</p>
+      <p>For ambient light, I used photoresistors. Their resistance changes with illumination, and the ESP32’s analog-to-digital converter reads the resulting voltage. The firmware brings those readings together with the distance measurement.</p>
+    </section>
+    <section class="copy">
+      <h2>Controlling the LEDs</h2>
+      <p>I worked with teammates on pulse-width modulation for the LEDs. The controller repeatedly switches the LEDs on and off. Changing the portion of each cycle spent on changes the apparent brightness.</p>
+      <p>That gave us a single output to adjust in response to both inputs. The lamp could respond to a person moving relative to the desk as well as a change in the light already in the room.</p>
+    </section>
+    <a class="next" href="05.html">Next · RISC-V Image Processor <b>→</b></a>
+  </article>
+</main>
+<footer id="contact"></footer>
+</body>
+</html>

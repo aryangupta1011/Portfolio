@@ -3,13 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Project 01 — Aryan Gupta</title>
+  <title>Flight Telemetry Bridge — Aryan Gupta</title>
   <link rel="stylesheet" href="../style.css">
   <script src="../site.js" defer></script>
 </head>
 <body data-project="01">
 <header></header>
-<main></main>
+<main>
+  <article>
+    <a class="back" href="../index.html#work">← All projects</a>
+    <h1>Flight Telemetry Bridge</h1>
+    <p>I built a two-way link that sends flight data to a ground station and carries commands back to the flight controller.</p>
+    <div class="context">Georgia Tech Propulsive Landers · Spring 2026<br>C++ · ESP32 · UART · UDP · Wi-Fi</div>
+    <figure>
+      <svg class="preview" data-art="01" viewBox="0 0 220 70" aria-hidden="true"></svg>
+      <figcaption><strong>Teensy → ESP32 → Ground station</strong>The upper path carries telemetry. Commands travel in the opposite direction.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>Two directions, one loop</h2>
+      <p>On the guidance, navigation, and control team, I worked on the link between a Teensy flight controller and a ground station. The Teensy produces a stream of serial data. The ground station communicates over Wi-Fi. I developed the ESP32 firmware that translates between the two.</p>
+      <p>The difficult part was deciding when to stop reading. If the bridge waits until the flight controller has nothing left to send, a steady supply of telemetry can keep ground commands waiting.</p>
+    </section>
+    <section class="copy">
+      <h2>Where does a message end?</h2>
+      <p>A UART connection delivers bytes in sequence. UDP delivers individual datagrams. Before forwarding anything, the bridge needs to know which bytes belong together.</p>
+      <p>I used Consistent Overhead Byte Stuffing (COBS) to frame binary messages. It reserves a byte value for the delimiter, so even a payload containing that value can travel without being mistaken for two separate messages. The bridge forwards each complete telemetry message as one UDP datagram.</p>
+    </section>
+    <section class="copy">
+      <h2>Making time for commands</h2>
+      <p>I separated the receive and transmit buffers and limited how many serial bytes the firmware processes during each pass through the loop. Once it reaches that limit, the bridge can check for incoming commands and relay them to the Teensy.</p>
+      <p>The byte limit and the message boundary serve different purposes. A message can span several passes through the loop while still arriving at the ground station in a single datagram.</p>
+    </section>
+    <a class="next" href="02.html">Next · Telco Order Tower <b>→</b></a>
+  </article>
+</main>
 <footer id="contact"></footer>
 </body>
 </html>

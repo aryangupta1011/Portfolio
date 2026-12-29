@@ -1,7 +1,7 @@
 const root = document.documentElement;
 const project = document.body.dataset.project;
 const home = project ? "../index.html" : "";
-const ids = ["01", "02", "03"];
+
 const get = selector => document.querySelector(selector);
 const system = matchMedia("(prefers-color-scheme: dark)");
 
@@ -27,42 +27,6 @@ get("header").innerHTML = `
     </button>
   </div><div class="progress"></div>`;
 get("footer").innerHTML = '<h2>Get in touch</h2><a href="mailto:gupta.aryan1011@gmail.com">gupta.aryan1011@gmail.com ↗</a>';
-
-function media(label, icon = "photo") {
-  const shape = icon === "photo"
-    ? '<rect x="2" y="5" width="28" height="22" rx="4"/><circle cx="11" cy="12" r="2"/><path d="m3 23 7-5 4 3 7-7 9 8"/>'
-    : '<circle cx="16" cy="16" r="14"/><path d="m13 10 9 6-9 6Z"/>';
-  return `<div class="media"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">${shape}</svg>${label}</div>`;
-}
-
-if (!project) {
-  get(".grid").innerHTML = ids.map(id => `
-    <a class="card" href="projects/${id}.html">
-      ${preview(id)}
-      <div class="summary">
-        <h3>Project ${id}</h3>
-        <p>[What it does and who it helps.] [How it works and the result.]</p>
-        <span class="more">View project <b>→</b></span>
-      </div>
-    </a>`).join("");
-} else {
-  const next = ids[(ids.indexOf(project) + 1) % ids.length];
-  const block = heading => `<section class="copy"><h2>${heading}</h2>
-    <div class="lines" aria-label="Text placeholder"></div></section>`;
-  get("main").innerHTML = `<article>
-    <a class="back" href="${home}#work">← All projects</a>
-    <h1>Project ${project}</h1>
-    <p>Short project description</p>
-    ${media("Project image")}
-    ${block("Overview")}
-    ${block("My contribution")}
-    <div class="gallery">${media("Detail image")}${media("Detail image")}</div>
-    ${block("Technical approach")}
-    ${media("Video placeholder", "video")}
-    ${block("Results and reflections")}
-    <a class="next" href="${next}.html">Next project <b>→</b></a>
-  </article>`;
-}
 
 function appearance() {
   root.dataset.theme = preference === "system" ? (system.matches ? "dark" : "light") : preference;
@@ -100,19 +64,40 @@ addEventListener("scroll", progress, {passive:true});
 addEventListener("resize", progress);
 progress();
 
-// Inline motion studies for the three placeholder cards.
-function preview(id) {
-  const trace = path => `<path class="track" d="${path}"/>
-    <path class="pulse" pathLength="100" d="${path}"/>`;
-  const drawings = {
-    "01": trace("M4 35H38L49 24L63 48L78 7L95 63L109 23L119 35H146L155 29L165 41L175 35H216"),
-    "02": [-1,0,1].map(i => trace(`M15 35 C69 35 55 ${35+i*26} 110 ${35+i*26} S161 35 205 35`)).join("") +
-      [[15,35],[110,9],[110,35],[110,61],[205,35]].map(([x,y]) =>
-        `<circle class="node" cx="${x}" cy="${y}" r="5"/>`).join(""),
-    "03": [-1,0,1].map(i => `<g transform="translate(0 ${i*10})">
-      <path class="slice" style="--shift:${i*7}px" d="M50 35 110 19 170 35 110 51Z"/></g>`).join("")
-  };
-  return `<svg class="preview" viewBox="0 0 220 70" aria-hidden="true">${drawings[id]}</svg>`;
+// Schematic illustrations, independent of the text and navigation.
+function drawing(id) {
+  const path = (d, cls="") => `<path d="${d}" class="${cls}" pathLength="100"/>`;
+  const pulse = d => path(d,"track") + path(d,"pulse");
+  const dot = (x,y,r=4) => `<circle class="node" cx="${x}" cy="${y}" r="${r}"/>`;
+  if (id==="01") return pulse("M46 27H172") + pulse("M172 43H46") +
+    path("M15 17h31v36H15z M23 27h15v16H23z M22 12v5m9-5v5m9-5v5 M22 53v5m9-5v5m9-5v5 M172 19h40v30h-40z M192 49v6m-12 0h24") +
+    path("M178 34h6l4-7 5 14 4-7h9 M163 23l6 4-6 4M55 39l-6 4 6 4","accent");
+  if (id==="02") return [10,35,60].map(y=>
+    pulse(`M37 ${y} C70 ${y} 73 35 110 35 S150 ${y} 183 ${y}`) +
+    dot(37,y,6)+dot(183,y,6)).join("") + dot(110,35,12)+dot(110,35,5);
+  if (id==="03") {
+    const samples = Array.from({length:25},(_,i)=>Math.round(35-23*Math.sin(i*Math.PI/6)));
+    const line = samples.map((y,i)=>i ? 'H'+(14+8*i)+'V'+y : 'M14 '+y).join("");
+    return path("M14 35q24-48 48 0t48 0t48 0t48 0","track") +
+      path(line,"accent reveal");
+  }
+  if (id==="04") return '<path class="beam" d="M126 28h26l26 33H100Z"/>' +
+    path("M54 61H187M63 61q0-7 7-7h18q7 0 7 7M79 54 62 22 118 10 133 18M124 28q0-15 15-15t15 15Z")+
+    dot(62,22)+path("M113 55l13-19m13 19V36m26 19-13-19","accent rays");
+  if (id==="05") {
+    const edge="M82 18H98V10H122V18H138V42H122V58H98V42H82Z";
+    let grid="";
+    for(let x=66;x<=154;x+=8) grid+="M"+x+" 2v64";
+    for(let y=2;y<=66;y+=8) grid+="M66 "+y+"h88";
+    return path(grid,"mesh")+path(edge,"track")+path(edge,"accent reveal")+path("M82 10h56v48H82Z","bounds");
+  }
+  return pulse("M55 35H95")+pulse("M125 35H165")+
+    path("M19 13h36v44H19z M26 48q11-22 22 0 M95 24h30v19h-18l-8 6v-6h-4Z M165 23h36v24h-36z M165 23l18 14 18-14")+
+    dot(37,28,6)+path("M102 32h15m-15 5h9","accent")+
+    '<circle class="alert" cx="200" cy="22" r="5"/>';
+}
+for (const svg of document.querySelectorAll("[data-art]")) {
+  svg.innerHTML = drawing(svg.dataset.art);
 }
 
 if (!project) {

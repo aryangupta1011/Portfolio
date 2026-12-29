@@ -3,13 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Project 03 — Aryan Gupta</title>
+  <title>FPGA ADC Peripheral — Aryan Gupta</title>
   <link rel="stylesheet" href="../style.css">
   <script src="../site.js" defer></script>
 </head>
 <body data-project="03">
 <header></header>
-<main></main>
+<main>
+  <article>
+    <a class="back" href="../index.html#work">← All projects</a>
+    <h1>FPGA ADC Peripheral</h1>
+    <p>I designed a peripheral and wrote the drivers that let a 16-bit processor read analog signals from a 12-bit converter.</p>
+    <div class="context">SCOMP · March–May 2026<br>VHDL · Intel MAX 10 · LTC2308 · SPI · Assembly</div>
+    <figure>
+      <svg class="preview" data-art="03" viewBox="0 0 220 70" aria-hidden="true"></svg>
+      <figcaption><strong>Analog input → Digital samples</strong>The staircase illustrates quantization. The actual converter supports 4,096 possible codes.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>Giving SCOMP an analog input</h2>
+      <p>The SCOMP processor works with 16-bit words. The LTC2308 analog-to-digital converter accepts a six-bit control word and returns a 12-bit sample over SPI. I designed a memory-mapped peripheral in VHDL to connect them on an Intel MAX 10 FPGA.</p>
+      <p>I wrote assembly drivers to configure the converter, check its status and read the result. The peripheral extends each sample with four leading zeros so the processor receives a full word without changing the sample value.</p>
+    </section>
+    <section class="copy">
+      <h2>Why wait 100 cycles?</h2>
+      <p>The converter can take up to 1.6 microseconds to complete a conversion. At 50 MHz, each clock cycle lasts 20 nanoseconds. I set the wait to 100 cycles, or 2 microseconds.</p>
+      <p>That leaves 0.4 microseconds of margin, 25% above the specified maximum. The driver can poll a status flag to check whether a result is ready.</p>
+    </section>
+    <section class="copy">
+      <h2>Sharing the data bus</h2>
+      <p>The processor and peripheral share a bidirectional bus. If two devices try to drive the same lines at once, they can put conflicting values on those lines. I encountered multiple-driver warnings during synthesis.</p>
+      <p>I added tri-state gating so the peripheral drives the bus only during the appropriate read operation. At other times its output goes into a high-impedance state, releasing the bus and resolving the warnings.</p>
+    </section>
+    <a class="next" href="04.html">Next · Adaptive Desk Lamp <b>→</b></a>
+  </article>
+</main>
 <footer id="contact"></footer>
 </body>
 </html>

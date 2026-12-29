@@ -4,11 +4,11 @@ Open index.html in a browser, or run the following from this directory and visit
 
     python3 -m http.server 8000 --bind 127.0.0.1
 
-No dependencies or build step are required. Edit index.html, style.css and site.js. The three projects/ pages share a layout in site.js.
+No dependencies or build step are required. Edit index.html, style.css and site.js. The six case studies are static HTML in projects/. Edit the matching summaries in index.html and the SVG artwork in site.js.
 
 ## Current direction
 
-Version 4 is a layout preview. Keep project copy and media as placeholders until Aryan provides content. Each project needs a compact animated homepage card with a two-sentence summary and a separate long-form page with images and video.
+Case studies use résumé details and explanatory animations. Keep media under projects/ and add only verified results and approved images.
 
 - Keep the full-height opening centered on Aryan Gupta and his title. No portrait.
 - Keep navigation familiar and visible. Visitors should be able to jump directly to projects, background and contact.

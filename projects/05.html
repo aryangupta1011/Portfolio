@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RISC-V Image Processor — Aryan Gupta</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../site.js" defer></script>
+</head>
+<body data-project="05">
+<header></header>
+<main>
+  <article>
+    <a class="back" href="../index.html#work">← All projects</a>
+    <h1>RISC-V Image Processor</h1>
+    <p>I wrote a contour tracer in C and translated it into RISC-V assembly to locate an object and calculate its bounding box.</p>
+    <div class="context">Computer architecture · September–October 2025<br>C · RISC-V · RV32I · Assembly</div>
+    <figure>
+      <svg class="preview" data-art="05" viewBox="0 0 220 70" aria-hidden="true"></svg>
+      <figcaption><strong>Pixels → Contour → Bounding box</strong>The outline follows the object’s edges. The dashed rectangle marks its outer limits.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>Two ways to describe a shape</h2>
+      <p>The goal was to extract two pieces of information from an image. The contour follows the outline of an object, including the places where its edge turns inward. The bounding box gives a simpler answer to a different question: where does the object fit?</p>
+      <p>I developed the algorithm in C to trace the boundary and calculate the enclosing rectangle. The leftmost, rightmost, highest and lowest points define the four limits of that rectangle.</p>
+    </section>
+    <section class="copy">
+      <h2>Translating the algorithm to RV32I</h2>
+      <p>I translated the C functions into RISC-V assembly. At that level, calculating a pixel address, comparing coordinates and choosing the next branch all become explicit instructions.</p>
+      <p>I managed the stack and registers directly. That meant deciding which values had to survive a function call and which registers could be reused for the next step of the trace.</p>
+    </section>
+    <section class="copy">
+      <h2>The cost of a repeated step</h2>
+      <p>I focused my optimization work on instruction count and memory access. A load or store inside the contour loop can repeat for every point along an edge. Even a small change there can matter more than a larger change to one-time setup code.</p>
+      <p>The C version gave me a way to describe the geometry, while the assembly version made the cost of each step visible.</p>
+    </section>
+    <a class="next" href="06.html">Next · Jobseeker <b>→</b></a>
+  </article>
+</main>
+<footer id="contact"></footer>
+</body>
+</html>
