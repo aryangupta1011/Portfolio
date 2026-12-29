@@ -31,11 +31,9 @@
     const a=lap[i-1],b=lap[i],u=Math.min(1,Math.max(0,(ms-a[0])/(b[0]-a[0])));
     rpm=Math.round(a[1]+u*(b[1]-a[1]));
     speed=Math.round(a[2]+u*(b[2]-a[2]));
-    if(scrollY>height*.32){
-      bar.firstChild.style.clipPath='inset(0 '+(100-rpm/140)+'% 0 0)';
-      const label=speed+' km/h   '+Math.round(rpm/100)*100+' RPM';
-      if(bar.lastChild.textContent!==label) bar.lastChild.textContent=label;
-    }
+    bar.firstChild.style.clipPath='inset(0 '+(100-rpm/140)+'% 0 0)';
+    const label=speed+' km/h   '+Math.round(rpm/100)*100+' RPM';
+    if(bar.lastChild.textContent!==label) bar.lastChild.textContent=label;
   }
   let originalLabel;
   function cancel() {
@@ -76,7 +74,6 @@
   function scrollMode(){
     if(holding) cancel();
     if(active && reduced.matches) schedule();
-    if(active) bar.style.opacity=Math.min(1,Math.max(0,(scrollY/height-.34)/.18));
   }
   addEventListener('scroll',scrollMode,{passive:true});
 
@@ -142,12 +139,6 @@
     }
     ctx.strokeStyle='#ff453a';ctx.lineWidth=4;
     ctx.beginPath();ctx.arc(0,0,radius+6,angle(0),angle(speed/320));ctx.stroke();
-    ctx.fillStyle='#ff594b';
-    ctx.font='bold '+Math.max(12,radius*.073)+'px ui-monospace,monospace';
-    ctx.fillText(speed+' km/h',0,radius*.5);
-    ctx.font='500 '+Math.max(10,radius*.052)+'px ui-monospace,monospace';
-    ctx.fillStyle='#bdc3cb';
-    ctx.fillText(Math.round(rpm/100)*100+' RPM',0,radius*.62);
     ctx.restore();ctx.globalAlpha=1;
   }
 

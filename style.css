@@ -241,7 +241,7 @@ footer p {font-size:clamp(17px,1.6vw,21px);line-height:1.5;max-width:560px;margi
 .rev-bar {display:none}
 [data-performance] > body > :is(header,main,footer) .rev-bar {
   position:absolute;inset:100% 0 auto;display:flex;align-items:center;gap:14px;
-  height:28px;padding:0 12px;background:var(--paper);opacity:0;pointer-events:none;
+  height:28px;padding:0 12px;background:var(--paper);pointer-events:none;
   font:600 12px ui-monospace,monospace;white-space:pre;color:#ddd;
 }
 .rev-bar i {position:relative;flex:1;height:9px;background:linear-gradient(90deg,#e5e9ee 0 62%,#ff5446 62% 85%,#86acff 85%);mask:repeating-linear-gradient(90deg,black 0 6px,transparent 6px 9px)}
