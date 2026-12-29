@@ -25,7 +25,7 @@ get("header").innerHTML = `
         <path d="M12 3a9 9 0 0 1 0 18Z"/>
       </svg>
     </button>
-  </div><canvas class="scale" aria-hidden="true"></canvas>`;
+  </div><canvas class="scale" aria-hidden="true"></canvas><span class="rail" aria-hidden="true"><i></i></span>`;
 get("footer").innerHTML = '<h2>Get in touch</h2><a href="mailto:gupta.aryan1011@gmail.com">gupta.aryan1011@gmail.com ↗</a>';
 
 function appearance() {
@@ -64,24 +64,41 @@ function drawScale() {
   const ctx = canvas.getContext("2d");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = n => Math.min(1, Math.max(0, n));
-  let pending;
+  const rail = get('.rail');
+  const marker = rail.firstElementChild;
+  const nativeScroll = CSS.supports('animation-timeline: scroll(root block)');
+  const title = hero?.querySelector('div');
+  let w,h,r,dpr,light,ink,titleHeight,distance,previous,pending;
+  function measure() {
+    w = root.clientWidth;
+    h = hero?.clientHeight || 1;
+    r = Math.min(h*.39,w*.42);
+    titleHeight = title?.offsetHeight || 0;
+    distance = Math.max(1,root.scrollHeight-innerHeight);
+    light = root.dataset.theme === 'light';
+    ink = getComputedStyle(root).getPropertyValue('--ink');
+    dpr = Math.min(devicePixelRatio,2);
+    rail.style.setProperty('--travel', (w-16)+'px');
+    previous = undefined;
+    queue();
+  }
   function paint() {
     pending = false;
-    const w = root.clientWidth;
-    const h = hero?.clientHeight || 1;
-    const r = Math.min(h * .39, w * .42);
-    const fraction = clamp(scrollY / Math.max(1,root.scrollHeight-innerHeight));
-    const turn = hero ? clamp(scrollY / (h * .58)) : 1;
-    const t = reduce.matches ? Number(turn === 1) : turn;
+    const offset = Math.max(0,scrollY);
+    const turn = hero ? clamp(offset/(h*.58)) : 1;
+    const t = reduce.matches ? Number(turn===1) : turn;
+    if (!nativeScroll) marker.style.transform = 'translate3d('+((w-16)*clamp(offset/distance))+'px,0,0)';
+    // Once unrolled the ticks are static. Only the marker needs to move.
+    if (previous === t) return;
+    previous = t;
     const top = (.465*h-r)*(1-t) + 2*t;
-    if (hero) {
-      // Fade the heading before its first line reaches the unwinding scale.
-      const title = hero.querySelector("div");
-      const clearance = h*.465 - title.offsetHeight/2 - scrollY - top - 18;
-      title.style.filter = reduce.matches ? "none" : "opacity(" + clamp(clearance/Math.min(65,r*.45)) + ")";
+    rail.style.transform = 'translate3d(0,'+top+'px,0) scaleX('+t+')';
+    rail.style.opacity = t;
+    if (title) {
+      const clearance = h*.465 - titleHeight/2 - offset - top - 18;
+      title.style.opacity = reduce.matches ? 1 : clamp(clearance/Math.min(65,r*.45));
     }
     const height = t===1 ? 24 : h;
-    const dpr = Math.min(devicePixelRatio,2);
     const pixels = Math.round(w*dpr);
     if (canvas.width !== pixels || canvas.height !== Math.round(height*dpr)) {
       canvas.width = pixels;
@@ -90,9 +107,7 @@ function drawScale() {
     }
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,w,height);
-    const css = getComputedStyle(root);
-    const light = root.dataset.theme === 'light';
-    ctx.strokeStyle = css.getPropertyValue('--ink');
+    ctx.strokeStyle = ink;
     const half = w/2 - 8;
     const pitch = 10; // CSS pixels, independent of viewport width and DPR
     const reach = half*t;
@@ -101,38 +116,48 @@ function drawScale() {
     const dialCount = Math.min(120,Math.max(40,Math.floor(w/70)*10));
     const arcPitch = Math.PI*r/dialCount*(1-t) + pitch*t;
     const limit = t === 0 ? dialCount : reach/pitch + arc/arcPitch;
-    const count = Math.floor(limit);
+    // Batch strokes by weight. Fade the two receding ends between tick counts.
+    const count = t===1 ? Math.floor(limit) : Math.ceil(limit);
+    const layers = [new Path2D(),new Path2D()];
     for(let i=-count;i<=count;i++) {
       if(i===count && t===0) continue;
       const index = Math.abs(i);
       const sign = Math.sign(i);
       const theta = Math.max(0,index-reach/pitch)*arcPitch/radius;
-      const x = w/2 + sign*(Math.min(index*pitch,reach) + radius*Math.sin(theta));
-      const y = top + radius*(1-Math.cos(theta));
+      const sin = Math.sin(theta), cos = Math.cos(theta);
+      const x = w/2 + sign*(Math.min(index*pitch,reach) + radius*sin);
+      const y = top + radius*(1-cos);
       const major = i%10===0;
       const length = major ? 16 : i%5===0 ? 10 : 5;
-      ctx.globalAlpha = major ? (light ? .76 : .64) : (light ? .38 : .30);
-      ctx.lineWidth = major ? 1.65 : 1.2;
-      ctx.beginPath();
-      ctx.moveTo(x,y);
-      ctx.lineTo(x-sign*length*Math.sin(theta), y+length*Math.cos(theta));
-      ctx.stroke();
+      const fade = clamp(limit-index+1);
+      const line = fade<1 ? new Path2D() : layers[Number(major)];
+      line.moveTo(x,y);
+      line.lineTo(x-sign*length*sin,y+length*cos);
+      if(fade<1) stroke(line,major,fade);
     }
-    if (t>0) {
-      ctx.globalAlpha = t;
-      ctx.fillStyle = css.getPropertyValue('--link');
-      ctx.fillRect(w/2 + half*(2*fraction-1)*t - 2, top,4,20);
-    }
+    stroke(layers[0],false,1);
+    stroke(layers[1],true,1);
+  }
+  function stroke(path,major,alpha) {
+    ctx.globalAlpha = alpha * (major ? (light ? .76 : .64) : (light ? .38 : .30));
+    ctx.lineWidth = major ? 1.65 : 1.2;
+    ctx.stroke(path);
   }
   function queue() {
     if(!pending) pending = requestAnimationFrame(paint);
   }
-  addEventListener('scroll',queue,{passive:true});
-  addEventListener('resize',queue);
-  new ResizeObserver(queue).observe(document.body);
-  new MutationObserver(queue).observe(root,{attributeFilter:['data-theme']});
-  reduce.addEventListener('change',queue);
-  paint();
+  if (hero || !nativeScroll) addEventListener('scroll',queue,{passive:true});
+  const observer = new ResizeObserver(measure);
+  observer.observe(document.body);
+  if (title) observer.observe(title);
+  addEventListener('resize', () => {
+    if (root.clientWidth !== w || Math.min(devicePixelRatio,2) !== dpr) measure();
+    else distance = Math.max(1,root.scrollHeight-innerHeight);
+    queue();
+  });
+  new MutationObserver(measure).observe(root,{attributeFilter:['data-theme']});
+  reduce.addEventListener('change',measure);
+  measure();
 }
 drawScale();
 

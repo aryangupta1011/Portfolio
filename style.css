@@ -65,7 +65,7 @@ article .media {aspect-ratio:16/9;border-radius:20px;background:var(--panel)}
   .theme svg {transition:transform .58s cubic-bezier(.34,1.5,.54,1)}
   .theme:active svg {scale:.86}
   .theme,body,header,.card,#work,footer,.media {transition-property:background-color,color,transform,box-shadow;transition-duration:.32s}
-  .hero>div {animation:arrive .72s cubic-bezier(.2,.8,.3,1) both}
+  .hero>div {animation:arrive .72s cubic-bezier(.2,.8,.3,1) backwards}
 }
 @keyframes arrive {from {opacity:0;transform:translateY(14px)}}
 @media (max-height:680px) and (min-width:600px) {
@@ -180,3 +180,17 @@ html:has(.viewer[open]) {overflow:hidden}
 .document.large img {width:205%;max-width:none}
 .document .zoom {position:sticky;top:4px;left:6px;background:var(--paper);font-size:14px;margin:4px}
 @media(max-width:500px){.tools span{display:none}.tools{padding:0 4px}}
+
+/* Keep the progress marker on its own layer, independent of the canvas. */
+.rail {position:absolute;top:100%;left:8px;right:8px;opacity:0;pointer-events:none}
+.rail i {display:block;width:4px;height:20px;margin-left:-2px;background:var(--link);will-change:transform}
+@supports (animation-timeline:scroll(root block)) {
+  .rail i {animation:read-progress auto linear both;animation-timeline:scroll(root block)}
+}
+@keyframes read-progress {
+  from {transform:translate3d(0,0,0)}
+  to {transform:translate3d(var(--travel),0,0)}
+}
+@media(pointer:coarse) {
+  header {backdrop-filter:none;background:var(--paper)}
+}
