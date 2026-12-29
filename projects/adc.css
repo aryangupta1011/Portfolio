@@ -1,0 +1,25 @@
+.adc-flow, .adc-cycle {font-size:15px}
+.adc-flow .paths {display:grid;grid-template-columns:1fr 1fr;gap:0 16px;text-align:center}
+.paths div {padding:13px 4px;background:var(--paper);border-radius:12px}
+.paths b {display:block;font-size:16px}
+.paths span {color:var(--muted)}
+.paths .shared {grid-column:1/-1;border:1px solid var(--link)}
+.paths i {height:32px;display:grid;place-items:center;color:var(--link);font:20px system-ui}
+.paths .strip {display:flex;justify-content:center;gap:4px;padding:9px 0 0}
+.strip i {height:12px;width:7%;max-width:18px;background:var(--edge);border-radius:2px}
+.strip i:nth-child(n+4):nth-child(-n+6) {background:#f44b43}
+.adc-cycle ol {list-style:none;margin:0;padding:0;position:relative}
+.adc-cycle li {display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:12px;position:relative;padding:10px 0}
+.adc-cycle li:not(:last-child)::before {content:"";position:absolute;background:var(--edge);width:2px;left:15px;top:50%;height:100%}
+.adc-cycle .num {background:var(--paper);border:1px solid var(--edge);border-radius:50%;position:relative;text-align:center;line-height:30px;color:var(--link)}
+.adc-cycle b {display:block;font-size:17px}
+.adc-cycle li div,.adc-cycle small {color:var(--muted)}
+.adc-cycle b {color:var(--ink)}
+.adc-cycle small {font:600 12px monospace;white-space:nowrap}
+.adc-cycle .high {color:var(--link)}
+.adc-cycle .loop {margin-top:12px;padding-top:14px;border-top:1px solid var(--edge);color:var(--link)}
+@media(max-width:480px){
+ .adc-cycle li {grid-template-columns:32px 1fr;gap:4px 10px}
+ .adc-cycle small {grid-column:2}
+ .adc-flow .paths {column-gap:8px}
+}

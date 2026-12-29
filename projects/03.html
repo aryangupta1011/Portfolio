@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../style.css?v=cases1">
   <script src="../site.js?v=swipe2" defer></script>
   <link rel="stylesheet" href="examples.css">
+  <link rel="stylesheet" href="adc.css">
   <script defer src="examples.js"></script>
 </head>
 <body data-project="03">
@@ -17,16 +18,34 @@
     <h1>FPGA ADC Peripheral</h1>
     <p>I helped turn two analog knobs into controls for an LED game. I co-designed the state machine, wired the board and debugged the assembly that read the knobs.</p>
     <div class="context">DE10-Standard · Cyclone V FPGA · LTC2308 · SCOMP Assembly</div>
+    <section class="copy">
+      <h2>Giving the processor an analog input</h2>
+      <p>For our digital design project, my team built a peripheral for SCOMP, a processor that runs on the FPGA. The board already had an analog-to-digital converter (ADC). What we needed was a way for a program running on SCOMP to ask that chip for a measurement and know when the answer was ready.</p>
+      <p>We chose a game called Cyclone to show what that extra hardware made possible. With two knobs and a row of LEDs, we could see whether the processor was reading the right input just by watching the lights move.</p>
+    </section>
     <figure class="project-photo pair">
-      <img src="board.jpg" width="960" height="540" loading="lazy" alt="FPGA development board wired to two potentiometers">
-      <img src="leds.jpg" width="960" height="540" loading="lazy" alt="LED pattern and illuminated hexadecimal displays on the board">
+      <img src="board.jpg" width="960" height="540" loading="eager" alt="FPGA development board wired to two potentiometers">
+      <img src="adc-game-display.jpg" onerror="this.onerror=null;this.src='leds.jpg'" width="960" height="540" loading="eager" alt="LED pattern and illuminated hexadecimal displays on the board">
       <figcaption><strong>From the workbench to the running game</strong>Two frames from our demonstration. The first shows the wiring and knobs. The second shows the LED pattern beside the numeric display.</figcaption>
     </figure>
     <section class="copy">
       <h2>Two knobs, one LED game</h2>
-      <p>The easiest way to see what our peripheral did was to play the game. A band of light moved back and forth across ten LEDs. One knob changed how fast it moved. The other widened the band from one LED to two or three.</p>
-      <p>Underneath each knob was a potentiometer. Turning it changed a voltage, but our processor needed a number. We built a peripheral that let the processor pick an input on the board’s analog-to-digital converter and read back a 12-bit value.</p>
+      <p>A band of light moved back and forth across ten LEDs. One knob changed how fast it moved. The other widened the band from one LED to two or three.</p>
+      <p>Each knob turned a potentiometer, changing the voltage on one ADC channel. The converter gave us a number from 0 to 4,095. What that number meant depended on which knob we’d just read.</p>
     </section>
+    <figure class="lab adc-flow">
+      <h3>How the knobs control the lights</h3>
+      <div class="paths">
+        <div><b>Speed knob</b><span>CH0</span></div><div><b>Width knob</b><span>CH2</span></div>
+        <i aria-hidden="true">↓</i><i aria-hidden="true">↓</i>
+        <div class="shared"><b>LTC2308 → FPGA peripheral</b><span>One 12-bit reading at a time</span></div>
+        <i aria-hidden="true">↓</i><i aria-hidden="true">↓</i>
+        <div><b>Step delay</b><span>Time between moves</span></div><div><b>Band width</b><span>1, 2 or 3 LEDs</span></div>
+        <i aria-hidden="true">↓</i><i aria-hidden="true">↓</i>
+        <div class="shared"><b>Cyclone</b><div class="strip" aria-label="Three adjacent LEDs lit out of ten" role="img"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+      <figcaption>The game reads the two channels separately. Here the width knob has selected three lights, and the speed knob controls when they move together.</figcaption>
+    </figure>
     <figure class="hardware-demo">
       <video controls playsinline preload="none" poster="adc-demo.jpg" aria-label="Fifteen-second silent demonstration of the FPGA board and potentiometer controls" style="display:block;width:100%;border-radius:12px;margin-bottom:16px" src="adc-demo.mp4"></video>
       <figcaption><strong>Cyclone on the DE10-Standard</strong>Watch the row of red LEDs above the switches as the knobs turn. · 15 seconds · Silent</figcaption>
@@ -39,9 +58,21 @@
     <figure class="project-photo"><video style="display:block;width:100%;max-height:68vh;border-radius:16px" playsinline controls preload="none" poster="board.jpg" src="adc-readout.mp4"></video><figcaption>Before running the game, we checked the hexadecimal display while turning a potentiometer. This isolated the input path from the game logic. · 14 seconds · Silent</figcaption></figure>
     <section class="copy">
       <h2>Inside a conversion</h2>
-      <p>We broke the controller’s work into five stages. It waits for a request, pulses the converter to start a measurement, waits for conversion, shifts the data across the serial interface and briefly holds the result before returning to idle.</p>
+      <p>A teammate and I mapped out five states for the controller. The first three get a measurement started. The last two bring the bits into the FPGA and make the result available to SCOMP.</p>
       <p>There’s a subtle timing issue here. If the program checks the busy flag too early, it can still be low because the conversion hasn’t started. The game waits for the flag to go high and then low. That way, the program knows it saw a full conversion before it reads the result.</p>
     </section>
+    <figure class="lab adc-cycle">
+      <h3>The ADC state machine</h3>
+      <ol>
+        <li><span class="num">1</span><div><b>Idle</b>Wait for SCOMP to request a reading.</div><small>Busy = 0</small></li>
+        <li><span class="num">2</span><div><b>Conversion pulse</b>Signal the ADC to start measuring.</div><small class="high">Busy = 1</small></li>
+        <li><span class="num">3</span><div><b>Conversion wait</b>Give the ADC time to finish.</div><small class="high">Busy = 1</small></li>
+        <li><span class="num">4</span><div><b>Transfer</b>Clock the result into the FPGA one bit at a time.</div><small class="high">Busy = 1</small></li>
+        <li><span class="num">5</span><div><b>Hold</b>Keep the completed reading available to SCOMP.</div><small>Busy = 0</small></li>
+      </ol>
+      <div class="loop">↩ Return to idle for the next request</div>
+      <figcaption>The busy flag is low both before and after a conversion. Seeing it rise and fall is how the game distinguishes a fresh reading from the previous one.</figcaption>
+    </figure>
     <figure class="lab"><h3>From voltage to a 12-bit reading</h3><div class="meter"><output for="knob" id="hex"></output><div id="bits"></div></div><label for="knob">Turn the virtual potentiometer</label><input type="range" min="0" max="4095" value="2048" id="knob"><p id="reading"></p><figcaption>Illustration of an ideal converter. Each square represents one bit, with the most significant bit on the left. The physical board shows the value in hexadecimal.</figcaption></figure>
     <section class="copy"><h2>Two ways to use the same reading</h2><p>For speed, the game turns the first knob’s reading into a delay. A higher reading means a shorter wait before the next LED movement. For width, the second reading falls into one of three bands, selecting one, two or three LEDs.</p><p>Changing width near the end of the row creates a small problem. If a single LED is at the last position and the player widens it to three, two lights would fall outside the board. The game shifts the starting position inward so the entire band stays visible.</p></section>
     <section class="copy">
