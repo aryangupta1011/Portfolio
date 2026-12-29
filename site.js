@@ -56,8 +56,8 @@ get(".theme").onclick = () => {
   appearance();
 };
 
-// Peel two equal lengths from the top of the dial. The straight section
-// grows by exactly the same number of ticks per pixel of scrolling.
+// Sample the straight ruler and the remaining arc by distance, not by
+// distributing the original dial's ticks across the viewport.
 function drawScale() {
   const canvas = get(".scale");
   const hero = get(".hero");
@@ -94,14 +94,20 @@ function drawScale() {
     const light = root.dataset.theme === 'light';
     ctx.strokeStyle = css.getPropertyValue('--ink');
     const half = w/2 - 8;
-    const count = Math.min(120,Math.max(40,Math.floor(w/70)*10));
+    const pitch = 10; // CSS pixels, independent of viewport width and DPR
+    const reach = half*t;
     const radius = Math.max(18, r*(1-t));
+    const arc = Math.PI*radius*(1-t);
+    const dialCount = Math.min(120,Math.max(40,Math.floor(w/70)*10));
+    const arcPitch = Math.PI*r/dialCount*(1-t) + pitch*t;
+    const limit = t === 0 ? dialCount : reach/pitch + arc/arcPitch;
+    const count = Math.floor(limit);
     for(let i=-count;i<=count;i++) {
       if(i===count && t===0) continue;
-      const u = Math.abs(i)/count;
+      const index = Math.abs(i);
       const sign = Math.sign(i);
-      const theta = Math.PI * Math.max(0,u-t);
-      const x = w/2 + sign*(half*Math.min(u,t) + radius*Math.sin(theta));
+      const theta = Math.max(0,index-reach/pitch)*arcPitch/radius;
+      const x = w/2 + sign*(Math.min(index*pitch,reach) + radius*Math.sin(theta));
       const y = top + radius*(1-Math.cos(theta));
       const major = i%10===0;
       const length = major ? 16 : i%5===0 ? 10 : 5;
