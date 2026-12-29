@@ -21,4 +21,12 @@ Open this same folder in either editor. Save changes before switching and check 
 
 ## Preview checklist
 
-Check desktop and phone widths, anchor navigation, project links, keyboard focus, appearance selector and reduced motion. Confirm the contact link opens an email draft. Production uses https://aryg.dev via GitHub Pages from main at the repository root. Keep CNAME intact.
+Check desktop and phone widths, anchor navigation, project links, keyboard focus, appearance selector and reduced motion. Confirm the contact link opens an email draft.
+
+## Deployment
+
+Cloudflare Pages deploys each push to main to https://aryg.dev from the Portfolio repository. GitHub Pages is disabled. The Cloudflare build command is:
+
+    mkdir -p dist && cp -R index.html site.js instrument.js style.css projects dist/
+
+The output directory is dist. Put project media under projects/ or extend the Cloudflare build command when adding new top-level assets. DNS for project subdomains is managed separately.
