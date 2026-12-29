@@ -261,7 +261,7 @@ function resumeViewer() {
   dialog.setAttribute('aria-label','Aryan Gupta résumé');
   dialog.innerHTML = `<div class="tools">
     <a href="${file}" download="Aryan-Gupta-Resume.pdf">↓ Download</a>
-    <span>Résumé</span>
+    <span>Resume</span>
     <button autofocus>Close ×</button>
   </div><div class="document"></div>`;
   document.body.append(dialog);
