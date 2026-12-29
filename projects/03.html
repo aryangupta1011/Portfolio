@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../style.css?v=cases1">
   <script src="../site.js?v=swipe2" defer></script>
   <link rel="stylesheet" href="examples.css">
-  <link rel="stylesheet" href="adc.css">
+  <link rel="stylesheet" href="adc.css?v=2">
   <script defer src="examples.js"></script>
 </head>
 <body data-project="03">
@@ -68,9 +68,8 @@
         <li><span class="num">2</span><div><b>Conversion pulse</b>Signal the ADC to start measuring.</div><small class="high">Busy = 1</small></li>
         <li><span class="num">3</span><div><b>Conversion wait</b>Give the ADC time to finish.</div><small class="high">Busy = 1</small></li>
         <li><span class="num">4</span><div><b>Transfer</b>Clock the result into the FPGA one bit at a time.</div><small class="high">Busy = 1</small></li>
-        <li><span class="num">5</span><div><b>Hold</b>Keep the completed reading available to SCOMP.</div><small>Busy = 0</small></li>
+        <li><span class="num">5</span><div><b>Hold</b>Keep the completed reading available to SCOMP.<span class="loop">Return to idle for the next request.</span></div><small>Busy = 0</small></li>
       </ol>
-      <div class="loop">↩ Return to idle for the next request</div>
       <figcaption>The busy flag is low both before and after a conversion. Seeing it rise and fall is how the game distinguishes a fresh reading from the previous one.</figcaption>
     </figure>
     <figure class="lab"><h3>From voltage to a 12-bit reading</h3><div class="meter"><output for="knob" id="hex"></output><div id="bits"></div></div><label for="knob">Turn the virtual potentiometer</label><input type="range" min="0" max="4095" value="2048" id="knob"><p id="reading"></p><figcaption>Illustration of an ideal converter. Each square represents one bit, with the most significant bit on the left. The physical board shows the value in hexadecimal.</figcaption></figure>
