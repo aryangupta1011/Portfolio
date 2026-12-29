@@ -25,7 +25,7 @@ get("header").innerHTML = `
         <path d="M12 3a9 9 0 0 1 0 18Z"/>
       </svg>
     </button>
-  </div><div class="progress"></div>`;
+  </div><canvas class="scale" aria-hidden="true"></canvas>`;
 get("footer").innerHTML = '<h2>Get in touch</h2><a href="mailto:gupta.aryan1011@gmail.com">gupta.aryan1011@gmail.com ↗</a>';
 
 function appearance() {
@@ -56,13 +56,113 @@ get(".theme").onclick = () => {
   appearance();
 };
 
-function progress() {
-  const distance = root.scrollHeight - innerHeight;
-  get(".progress").style.transform = "scaleX(" + (distance > 0 ? Math.min(1,Math.max(0,scrollY / distance)) : 0) + ")";
+// Peel two equal lengths from the top of the dial. The straight section
+// grows by exactly the same number of ticks per pixel of scrolling.
+function drawScale() {
+  const canvas = get(".scale");
+  const hero = get(".hero");
+  const ctx = canvas.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = n => Math.min(1, Math.max(0, n));
+  let pending;
+  function paint() {
+    pending = false;
+    const w = root.clientWidth;
+    const h = hero?.clientHeight || 1;
+    const r = Math.min(h * .39, w * .42);
+    const fraction = clamp(scrollY / Math.max(1,root.scrollHeight-innerHeight));
+    const turn = hero ? clamp(scrollY / (h * .58)) : 1;
+    const t = reduce.matches ? Number(turn === 1) : turn;
+    const top = (.465*h-r)*(1-t) + 2*t;
+    if (hero) {
+      // Fade the heading before its first line reaches the unwinding scale.
+      const title = hero.querySelector("div");
+      const clearance = h*.465 - title.offsetHeight/2 - scrollY - top - 18;
+      title.style.filter = reduce.matches ? "none" : "opacity(" + clamp(clearance/Math.min(65,r*.45)) + ")";
+    }
+    const height = t===1 ? 24 : h;
+    const dpr = Math.min(devicePixelRatio,2);
+    const pixels = Math.round(w*dpr);
+    if (canvas.width !== pixels || canvas.height !== Math.round(height*dpr)) {
+      canvas.width = pixels;
+      canvas.height = Math.round(height*dpr);
+      canvas.style.height = height+'px';
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,height);
+    const css = getComputedStyle(root);
+    const light = root.dataset.theme === 'light';
+    ctx.strokeStyle = css.getPropertyValue('--ink');
+    const half = w/2 - 8;
+    const count = Math.min(120,Math.max(40,Math.floor(w/70)*10));
+    const radius = Math.max(18, r*(1-t));
+    for(let i=-count;i<=count;i++) {
+      if(i===count && t===0) continue;
+      const u = Math.abs(i)/count;
+      const sign = Math.sign(i);
+      const theta = Math.PI * Math.max(0,u-t);
+      const x = w/2 + sign*(half*Math.min(u,t) + radius*Math.sin(theta));
+      const y = top + radius*(1-Math.cos(theta));
+      const major = i%10===0;
+      const length = major ? 16 : i%5===0 ? 10 : 5;
+      ctx.globalAlpha = major ? (light ? .76 : .64) : (light ? .38 : .30);
+      ctx.lineWidth = major ? 1.65 : 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.lineTo(x-sign*length*Math.sin(theta), y+length*Math.cos(theta));
+      ctx.stroke();
+    }
+    if (t>0) {
+      ctx.globalAlpha = t;
+      ctx.fillStyle = css.getPropertyValue('--link');
+      ctx.fillRect(w/2 + half*(2*fraction-1)*t - 2, top,4,20);
+    }
+  }
+  function queue() {
+    if(!pending) pending = requestAnimationFrame(paint);
+  }
+  addEventListener('scroll',queue,{passive:true});
+  addEventListener('resize',queue);
+  new ResizeObserver(queue).observe(document.body);
+  new MutationObserver(queue).observe(root,{attributeFilter:['data-theme']});
+  reduce.addEventListener('change',queue);
+  paint();
 }
-addEventListener("scroll", progress, {passive:true});
-addEventListener("resize", progress);
-progress();
+drawScale();
+
+function resumeViewer() {
+  const base = project ? '' : 'projects/';
+  const file = base+'Aryan-Gupta-Resume.pdf';
+  get('footer').insertAdjacentHTML('beforeend','<div><button class="resume">View résumé</button></div>');
+  const dialog = document.createElement('dialog');
+  dialog.className = 'viewer';
+  dialog.setAttribute('aria-label','Aryan Gupta résumé');
+  dialog.innerHTML = `<div class="tools">
+    <a href="${file}" download="Aryan-Gupta-Resume.pdf">↓ Download</a>
+    <span>Résumé</span>
+    <button autofocus>Close ×</button>
+  </div><div class="document"></div>`;
+  document.body.append(dialog);
+  const pane = dialog.querySelector('.document');
+  get('.resume').onclick = () => {
+    dialog.showModal();
+    if (navigator.pdfViewerEnabled && !matchMedia('(pointer:coarse)').matches) {
+      pane.innerHTML = `<iframe title="Aryan Gupta résumé PDF" src="${file}#view=FitH&navpanes=0"></iframe>`;
+    } else {
+      pane.innerHTML = `<button class="zoom">Zoom in</button>` +
+        [1,2].map(n=>`<img src="${base}resume-${n}.webp" alt="Résumé page ${n} of 2">`).join('');
+      const zoom = pane.querySelector('button');
+      zoom.onclick = () => {
+        zoom.textContent = pane.classList.toggle('large') ? 'Fit width' : 'Zoom in';
+      };
+    }
+    pane.scrollTop = 0;
+  };
+  dialog.querySelector('.tools button').onclick = () => dialog.close();
+  dialog.onclose = () => { pane.replaceChildren(); pane.classList.remove('large'); };
+  dialog.onclick = event => { if(event.target===dialog) dialog.close(); };
+}
+resumeViewer();
 
 // Schematic illustrations, independent of the text and navigation.
 function drawing(id) {

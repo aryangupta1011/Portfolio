@@ -13,7 +13,7 @@ Case studies use résumé details and explanatory animations. Keep media under p
 - Keep the full-height opening centered on Aryan Gupta and his title. No portrait.
 - Keep navigation familiar and visible. Visitors should be able to jump directly to projects, background and contact.
 - Use motion to indicate interaction or reading progress. Respect reduced motion.
-- Use neutral Apple-inspired light and dark themes with limited blue accents. Default to system appearance until the first click on the rotating toggle. instrument.js draws the scroll scale and pointer field.
+- Use neutral Apple-inspired light and dark themes with limited blue accents. Default to system appearance until the first click on the rotating toggle. site.js unrolls the dial into the scroll ruler. instrument.js draws the pointer field.
 
 ## Switching editors
 
@@ -22,6 +22,10 @@ Open this same folder in either editor. Save changes before switching and check 
 ## Preview checklist
 
 Check desktop and phone widths, anchor navigation, project links, keyboard focus, appearance selector and reduced motion. Confirm the contact link opens an email draft.
+
+## Résumé
+
+The dialog uses projects/Aryan-Gupta-Resume.pdf and two rendered WebP pages for touch devices. Update both formats together. Check the public copy for private contact information before committing.
 
 ## Deployment
 
