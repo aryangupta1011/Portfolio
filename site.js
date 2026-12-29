@@ -26,7 +26,21 @@ get("header").innerHTML = `
       </svg>
     </button>
   </div><canvas class="scale" aria-hidden="true"></canvas><span class="rail" aria-hidden="true"><i></i></span>`;
-get("footer").innerHTML = '<h2>Get in touch</h2><a href="mailto:gupta.aryan1011@gmail.com">gupta.aryan1011@gmail.com ↗</a>';
+document.body.id = 'top';
+get("footer").innerHTML = `
+  <h2>Get in touch</h2>
+  <p>I’m currently exploring Summer 2027 opportunities. If you’re working on something interesting, I’d love to hear about it.</p>
+  <div class="contact-links">
+    <a href="mailto:gupta.aryan1011@gmail.com">gupta.aryan1011@gmail.com ↗</a>
+    <a href="https://www.linkedin.com/in/aryangupta051011/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+    <button class="resume">View résumé</button>
+  </div>
+  <a class="to-top" href="#top">Back to top
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="13" cy="13" r="12.5"/>
+      <path d="M13 18.5V7.5M8.5 12L13 7.5 17.5 12" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </a>`;
 
 function appearance() {
   root.dataset.theme = preference === "system" ? (system.matches ? "dark" : "light") : preference;
@@ -68,6 +82,7 @@ function drawScale() {
   const marker = rail.firstElementChild;
   const nativeScroll = CSS.supports('animation-timeline: scroll(root block)');
   const title = hero?.querySelector('div');
+  const explore = get('.explore');
   rail.classList.toggle('native-progress',nativeScroll);
   let w,h,r,dpr,light,ink,titleHeight,distance,previous,pending;
   // Precompute tick positions once on phones. Scroll-driven transform and
@@ -178,6 +193,11 @@ function drawScale() {
     const turn = hero ? clamp(offset/(h*.58)) : 1;
     const t = reduce.matches ? Number(turn===1) : turn;
     positionMarker(offset,time);
+    if (explore) {
+      const fade = clamp(offset / (h * .20));
+      explore.style.opacity = reduce.matches ? Number(fade < 1) : 1 - fade;
+      explore.style.visibility = fade === 1 ? 'hidden' : 'visible';
+    }
     // Once unrolled the ticks are static. Only the marker needs to move.
     if (driven || previous === t) return;
     previous = t;
@@ -255,7 +275,6 @@ drawScale();
 function resumeViewer() {
   const base = project ? '' : 'projects/';
   const file = base+'Aryan-Gupta-Resume.pdf';
-  get('footer').insertAdjacentHTML('beforeend','<div><button class="resume">View résumé</button></div>');
   const dialog = document.createElement('dialog');
   dialog.className = 'viewer';
   dialog.setAttribute('aria-label','Aryan Gupta résumé');

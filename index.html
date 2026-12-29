@@ -82,28 +82,12 @@
     <p class="intro">I’m Aryan, a computer engineering student at Georgia Tech. I like being able to follow a signal all the way from a sensor to the screen where someone makes a decision.</p>
     <div class="facts">Atlanta, GA <span>·</span> Georgia Tech <span>·</span> Class of 2028</div>
     <div class="topics" role="group" aria-label="More about me">
-      <button aria-pressed="true" aria-controls="travel">Travel</button>
-      <button aria-pressed="false" aria-controls="racing">Racing</button>
+      <button aria-pressed="true" aria-controls="racing">Racing</button>
       <button aria-pressed="false" aria-controls="rockets">Rocketry</button>
+      <button aria-pressed="false" aria-controls="travel">Travel</button>
     </div>
     <div class="stories" aria-live="polite">
-      <div class="story" id="travel">
-        <svg viewBox="0 0 240 144" aria-hidden="true">
-          <circle cx="120" cy="72" r="60"/>
-          <g opacity=".38">
-            <ellipse cx="120" cy="72" rx="31" ry="60"/>
-            <path d="M60 72h120M120 12v120M69 41Q120 56 171 41M69 103Q120 88 171 103"/>
-          </g>
-          <path class="trace" pathLength="100" d="M42 105Q67 10 194 42"/>
-          <circle cx="42" cy="105" r="4" fill="var(--paper)"/>
-          <g transform="translate(194 42) rotate(14)">
-            <path class="plane" fill="var(--paper)" d="M17 0Q16-3 9-3H4L-5-15H-9L-5-3H-13L-17-7H-20L-17 0-20 7H-17L-13 3H-5L-9 15H-5L4 3H9Q16 3 17 0Z"/>
-          </g>
-        </svg>
-        <div><h3>Exploring new places</h3>
-        <p>I love traveling. One of my favorite parts of a trip is the moment a new place starts to feel familiar, when I recognize a street corner or know how to get back without checking a map.</p></div>
-      </div>
-      <div class="story" id="racing" hidden>
+      <div class="story" id="racing">
         <svg viewBox="395 30 1070 1040" role="img" aria-label="Circuit de Monaco">
           <defs>
             <path id="circuit" pathLength="100" d="
@@ -150,6 +134,22 @@
         </svg>
         <div><h3>High-power certification</h3>
         <p>With the AIAA chapter in Athens, I designed and built a rocket that flew above 2,000 feet and exceeded 300 mph. That flight earned me my Level 1 high-power rocketry certification from the National Association of Rocketry.</p></div>
+      </div>
+      <div class="story" id="travel" hidden>
+        <svg viewBox="0 0 240 144" aria-hidden="true">
+          <circle cx="120" cy="72" r="60"/>
+          <g opacity=".38">
+            <ellipse cx="120" cy="72" rx="31" ry="60"/>
+            <path d="M60 72h120M120 12v120M69 41Q120 56 171 41M69 103Q120 88 171 103"/>
+          </g>
+          <path class="trace" pathLength="100" d="M42 105Q67 10 194 42"/>
+          <circle cx="42" cy="105" r="4" fill="var(--paper)"/>
+          <g transform="translate(194 42) rotate(14)">
+            <path class="plane" fill="var(--paper)" d="M17 0Q16-3 9-3H4L-5-15H-9L-5-3H-13L-17-7H-20L-17 0-20 7H-17L-13 3H-5L-9 15H-5L4 3H9Q16 3 17 0Z"/>
+          </g>
+        </svg>
+        <div><h3>Exploring new places</h3>
+        <p>I love traveling. One of my favorite parts of a trip is the moment a new place starts to feel familiar, when I recognize a street corner or know how to get back without checking a map.</p></div>
       </div>
 
     </div>
