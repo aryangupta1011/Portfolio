@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RISC-V Image Processor — Aryan Gupta</title>
-  <link rel="stylesheet" href="../style.css?v=swipe2">
+  <link rel="stylesheet" href="../style.css?v=cases1">
   <script src="../site.js?v=swipe2" defer></script>
 </head>
 <body data-project="05">
@@ -13,27 +13,48 @@
   <article>
     <a class="back" href="../index.html#work">← All projects</a>
     <h1>RISC-V Image Processor</h1>
-    <p>I wrote a contour tracer in C and translated it into RISC-V assembly to locate an object and calculate its bounding box.</p>
-    <div class="context">Computer architecture · September–October 2025<br>C · RISC-V · RV32I · Assembly</div>
+    <p>I wrote an image contour tracer in C, translated it into RV32I assembly and optimized the repeated work involved in following an object’s boundary.</p>
+    <div class="context">Computer architecture · September–October 2025<br>C · RISC-V assembly · RV32I</div>
     <figure>
       <svg class="preview" data-art="05" viewBox="0 0 220 70" aria-hidden="true"></svg>
       <figcaption><strong>Pixels → Contour → Bounding box</strong>The outline follows the object’s edges. The dashed rectangle marks its outer limits.</figcaption>
     </figure>
     <section class="copy">
-      <h2>Two ways to describe a shape</h2>
-      <p>The goal was to extract two pieces of information from an image. The contour follows the outline of an object, including the places where its edge turns inward. The bounding box gives a simpler answer to a different question: where does the object fit?</p>
-      <p>I developed the algorithm in C to trace the boundary and calculate the enclosing rectangle. The leftmost, rightmost, highest and lowest points define the four limits of that rectangle.</p>
+      <h2>An outline and a rectangle</h2>
+      <p>The project asked for two descriptions of the same object. The contour follows the boundary wherever it turns. The bounding box gives the smallest axis-aligned rectangle that contains the object.</p>
+      <p>Look at the shape in the illustration above. Its top edge is narrower than its middle. The contour steps outward at each shoulder, while the dashed box runs straight down through empty space. The box preserves the object’s outer limits but loses the detail of those corners.</p>
     </section>
     <section class="copy">
-      <h2>Translating the algorithm to RV32I</h2>
-      <p>I translated the C functions into RISC-V assembly. At that level, calculating a pixel address, comparing coordinates and choosing the next branch all become explicit instructions.</p>
-      <p>I managed the stack and registers directly. That meant deciding which values had to survive a function call and which registers could be reused for the next step of the trace.</p>
+      <h2>How the bounds are defined</h2>
+      <p>I developed the contour and bounding-box algorithm in C. The horizontal limits come from the smallest and largest x coordinates on the boundary. The vertical limits come from the corresponding y coordinates.</p>
+      <div class="detail-block">
+        <h3>Worked example · The illustration above</h3>
+        <dl>
+          <div><dt>Across</dt><dd>The widest part spans seven grid cells. The top section spans three.</dd></div>
+          <div><dt>Down</dt><dd>The shape spans six grid cells from top to bottom.</dd></div>
+          <div><dt>Enclosing box</dt><dd>Seven cells wide by six cells high. The four corner regions include background.</dd></div>
+        </dl>
+      </div>
+      <p>The box would stay the same if the top section grew from three cells to five. The contour would change, but the widest and tallest points would still be in the same places.</p>
     </section>
     <section class="copy">
-      <h2>The cost of a repeated step</h2>
-      <p>I focused my optimization work on instruction count and memory access. A load or store inside the contour loop can repeat for every point along an edge. Even a small change there can matter more than a larger change to one-time setup code.</p>
-      <p>The C version gave me a way to describe the geometry, while the assembly version made the cost of each step visible.</p>
+      <h2>Translating the work into RV32I</h2>
+      <p>I translated the C functions into RISC-V assembly and managed the registers and stack directly. A step that looks compact in C can involve calculating a pixel address, loading a value, comparing it and branching to the next instruction.</p>
+      <p>The trace also has state that must survive from one step to the next. When a function call is involved, a value that is still needed afterward has to remain available even if the called function uses some of the same registers.</p>
     </section>
+    <section class="copy">
+      <h2>Where repeated work matters</h2>
+      <p>I focused on instruction count and memory accesses during cycle-level optimization. A memory operation in the tracing loop can run once for every point on the boundary. A similar operation during setup may run just once per image.</p>
+      <p>For example, eliminating one repeated load from a loop that executes 100 times would remove 100 load instructions. That arithmetic illustrates the incentive to examine the loop. The change in cycle count depends on the actual instructions and execution environment.</p>
+    </section>
+    <aside class="copy draft-notes" aria-label="Missing project details">
+      <h2>[TO BE ADDED]</h2>
+      <ul>
+        <li><strong>Tracing rules.</strong> Describe the original image format, how the first boundary pixel was chosen, the neighbor search order and the stopping condition.</li>
+        <li><strong>Correctness.</strong> Show one permitted test input with its traced outline, expected bounds and actual output. Include a corner case that challenged the implementation.</li>
+        <li><strong>Optimization.</strong> Identify one actual assembly change and compare instruction counts or cycles on the same input if recorded. Check coursework sharing rules before including code.</li>
+      </ul>
+    </aside>
     <a class="next" href="06.html">Next · Jobseeker <b>→</b></a>
   </article>
 </main>

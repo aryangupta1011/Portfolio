@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Flight Telemetry Bridge — Aryan Gupta</title>
-  <link rel="stylesheet" href="../style.css?v=swipe2">
+  <link rel="stylesheet" href="../style.css?v=cases1">
   <script src="../site.js?v=swipe2" defer></script>
 </head>
 <body data-project="01">
@@ -13,27 +13,49 @@
   <article>
     <a class="back" href="../index.html#work">← All projects</a>
     <h1>Flight Telemetry Bridge</h1>
-    <p>I built a two-way link that sends flight data to a ground station and carries commands back to the flight controller.</p>
-    <div class="context">Georgia Tech Propulsive Landers · Spring 2026<br>C++ · ESP32 · UART · UDP · Wi-Fi</div>
+    <p>I wrote the ESP32 firmware that carries telemetry from a Teensy flight controller to a ground station and sends commands back while the telemetry stream is still running.</p>
+    <div class="context">Georgia Tech Propulsive Landers · Guidance, Navigation, and Control · 2026<br>C++ · ESP32 · Teensy · UART · COBS · UDP over Wi-Fi</div>
     <figure>
       <svg class="preview" data-art="01" viewBox="0 0 220 70" aria-hidden="true"></svg>
       <figcaption><strong>Teensy → ESP32 → Ground station</strong>The upper path carries telemetry. Commands travel in the opposite direction.</figcaption>
     </figure>
     <section class="copy">
-      <h2>Two directions, one loop</h2>
-      <p>On the guidance, navigation, and control team, I worked on the link between a Teensy flight controller and a ground station. The Teensy produces a stream of serial data. The ground station communicates over Wi-Fi. I developed the ESP32 firmware that translates between the two.</p>
-      <p>The difficult part was deciding when to stop reading. If the bridge waits until the flight controller has nothing left to send, a steady supply of telemetry can keep ground commands waiting.</p>
+      <h2>One bridge, two kinds of traffic</h2>
+      <p>The flight controller sends a stream of bytes over a serial connection. The ground station receives individual network messages. My part of the team’s system was the software between them. I independently developed the C++ firmware on the ESP32 that connects those two interfaces.</p>
+      <div class="detail-block">
+        <h3>Communication paths</h3>
+        <dl>
+          <div><dt>Flight data</dt><dd>Teensy → UART → ESP32 → UDP over Wi-Fi → ground station</dd></div>
+          <div><dt>Commands</dt><dd>Ground station → Wi-Fi → ESP32 → UART → Teensy</dd></div>
+        </dl>
+      </div>
     </section>
     <section class="copy">
-      <h2>Where does a message end?</h2>
-      <p>A UART connection delivers bytes in sequence. UDP delivers individual datagrams. Before forwarding anything, the bridge needs to know which bytes belong together.</p>
-      <p>I used Consistent Overhead Byte Stuffing (COBS) to frame binary messages. It reserves a byte value for the delimiter, so even a payload containing that value can travel without being mistaken for two separate messages. The bridge forwards each complete telemetry message as one UDP datagram.</p>
+      <h2>Finding the end of a message</h2>
+      <p>The ESP32 has to decide which bytes belong in a datagram. Reading whatever happens to be available on UART could split a message across two datagrams or combine several messages into one.</p>
+      <p>I used Consistent Overhead Byte Stuffing (COBS) to frame binary messages. The encoding keeps the delimiter out of the encoded payload, so the receiver can recognize a boundary even when the original data contains that byte. I forwarded each complete telemetry message as a single UDP datagram.</p>
     </section>
     <section class="copy">
-      <h2>Making time for commands</h2>
-      <p>I separated the receive and transmit buffers and limited how many serial bytes the firmware processes during each pass through the loop. Once it reaches that limit, the bridge can check for incoming commands and relay them to the Teensy.</p>
-      <p>The byte limit and the message boundary serve different purposes. A message can span several passes through the loop while still arriving at the ground station in a single datagram.</p>
+      <h2>When the serial stream never goes quiet</h2>
+      <p>Reading until the serial buffer is empty sounds reasonable until new bytes arrive as quickly as the loop consumes them. A command waiting on the network side could then sit behind an uninterrupted stream of flight data.</p>
+      <p>I separated the receive and transmit buffers and limited the serial work in each pass. That gives the firmware a chance to service the other direction even when more serial bytes are available.</p>
+      <div class="detail-block">
+        <h3>Illustrative example · One frame across two passes</h3>
+        <dl>
+          <div><dt>First pass</dt><dd>The serial budget runs out partway through a frame. The partial frame stays buffered.</dd></div>
+          <div><dt>Between reads</dt><dd>The loop has an opportunity to handle a ground command.</dd></div>
+          <div><dt>Next pass</dt><dd>If the remaining bytes and delimiter arrive, the bridge can forward the completed message in one datagram.</dd></div>
+        </dl>
+      </div>
+      <p>The byte limit governs how long the loop spends reading. The delimiter governs how much data belongs in each message. Those two decisions can be made independently.</p>
     </section>
+    <aside class="copy draft-notes" aria-label="Missing project details">
+      <h2>[TO BE ADDED]</h2>
+      <ul>
+        <li><strong>Firmware settings.</strong> Add the original UART rate, buffer sizes, per-pass byte limit and the reason for that limit.</li>
+        <li><strong>Bench evidence.</strong> Add a labeled hardware photo and an approved serial or network capture showing a telemetry frame and a return command under load. Include measured command latency only if it was recorded.</li>
+      </ul>
+    </aside>
     <a class="next" href="02.html">Next · Telco Order Tower <b>→</b></a>
   </article>
 </main>

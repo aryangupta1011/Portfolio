@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Telco Order Tower — Aryan Gupta</title>
-  <link rel="stylesheet" href="../style.css?v=swipe2">
+  <link rel="stylesheet" href="../style.css?v=cases1">
   <script src="../site.js?v=swipe2" defer></script>
 </head>
 <body data-project="02">
@@ -13,27 +13,48 @@
   <article>
     <a class="back" href="../index.html#work">← All projects</a>
     <h1>Telco Order Tower</h1>
-    <p>I built a system that connects customer reports to stalled telecom orders and asks for approval before applying a fix.</p>
-    <div class="context">Tech Mahindra Americas · AI internship · Spring 2026<br>Python · LangGraph · FastAPI · React · PostgreSQL · Redis</div>
+    <p>I built a telecom order recovery workflow that connects a customer’s description to a stalled order, proposes a resolution and waits for approval before making a change.</p>
+    <div class="context">Tech Mahindra Americas · AI internship · February–May 2026<br>Python · LangGraph · LangChain · FastAPI · React · PostgreSQL · Redis</div>
     <figure>
       <svg class="preview" data-art="02" viewBox="0 0 220 70" aria-hidden="true"></svg>
       <figcaption><strong>Report → Coordinator → Specialist</strong>A coordinator routes each case to a specialist. The customer still decides whether to proceed.</figcaption>
     </figure>
     <section class="copy">
-      <h2>From a report to an order</h2>
-      <p>During my AI internship, I worked on a problem in telecom order processing. A customer describes what went wrong in everyday language, while the order system records the problem as structured data. A useful diagnosis depends on connecting those two descriptions.</p>
-      <p>I built a routing layer that identifies the type of failure and matches the report to an order case. I organized the workflow in LangGraph around a coordinator and specialist agents, seven agents in total.</p>
+      <h2>Which order went wrong?</h2>
+      <p>In telecom order processing, an order that stops moving through its normal workflow is called a fallout. A customer can describe the symptom without knowing the internal failure category or which backend case it belongs to.</p>
+      <p>I built the natural language routing layer to solve both parts of that problem. It identifies the category of failure and matches the customer’s description to a structured order case. In LangGraph, a coordinator routes the work to specialist agents for diagnosis and a proposed resolution.</p>
     </section>
     <section class="copy">
-      <h2>Pausing before a change</h2>
-      <p>Once a specialist proposes a resolution, the workflow needs a decision from the customer. I used LangGraph interrupts to pause execution and present the proposed change in plain language. Only after approval can the workflow call the relevant tools.</p>
-      <p>I built a FastAPI backend that streams progress through server-sent events to React interfaces. This lets someone follow a case as it moves through the workflow and see when it needs a response.</p>
+      <h2>Where automation stops</h2>
+      <p>I used a LangGraph interrupt to pause the workflow with a proposed resolution written in plain English. The customer can review what the system intends to do before it invokes a tool.</p>
+      <div class="detail-block">
+        <h3>The approval boundary</h3>
+        <dl>
+          <div><dt>Before approval</dt><dd>Identify the case, diagnose the problem and present the proposed change.</dd></div>
+          <div><dt>Waiting</dt><dd>Pause the workflow at the customer decision.</dd></div>
+          <div><dt>After approval</dt><dd>Resume the workflow and invoke the relevant tool through a Model Context Protocol (MCP) server.</dd></div>
+        </dl>
+      </div>
+      <p>The distinction matters because matching a report to the right case and obtaining permission to change that case are separate decisions.</p>
     </section>
     <section class="copy">
-      <h2>Testing without live accounts</h2>
-      <p>I built a synthetic environment with more than 80 seeded accounts across 22 error configurations. That gave me a way to exercise different routing paths without using live customer records.</p>
-      <p>I also added a fallback model through LangChain. If the primary provider hits a rate limit or becomes unavailable, the workflow has a second provider it can call.</p>
+      <h2>Following a case through the system</h2>
+      <p>I built a FastAPI backend that streamed live logs to the browser using server-sent events. The two React interfaces used Vite. PostgreSQL and Redis made up the data layer, and I used Docker Compose to run the services together.</p>
+      <p>The event stream let the interface show progress while a case was being processed. The interrupt controlled when processing could continue.</p>
     </section>
+    <section class="copy">
+      <h2>Testing without live customer records</h2>
+      <p>I created a synthetic environment with more than 80 seeded accounts across 22 error configurations. That gave me known cases against which to check routing decisions without using production customer data.</p>
+      <p>I also built a provider fallback in LangChain. Google Gemini was the primary provider, with Groq as the fallback for rate limits or outages. A provider failure and a misrouted order require different checks. A successful response from a backup provider still needs to identify the correct case.</p>
+    </section>
+    <aside class="copy draft-notes" aria-label="Missing project details">
+      <h2>[TO BE ADDED]</h2>
+      <ul>
+        <li><strong>Agent roles.</strong> Confirm whether the original count of seven included the coordinator and list the specialists in that version.</li>
+        <li><strong>Approved walkthrough.</strong> Use one synthetic case from the internship build. Include the report, expected route, proposed fix, approval screen and observed outcome.</li>
+        <li><strong>Failure testing.</strong> Document one routing or provider failure and how the system behaved. Include only results cleared for public release.</li>
+      </ul>
+    </aside>
     <a class="next" href="03.html">Next · FPGA ADC Peripheral <b>→</b></a>
   </article>
 </main>

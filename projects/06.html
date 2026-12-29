@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jobseeker — Aryan Gupta</title>
-  <link rel="stylesheet" href="../style.css?v=swipe2">
+  <link rel="stylesheet" href="../style.css?v=cases1">
   <script src="../site.js?v=swipe2" defer></script>
 </head>
 <body data-project="06">
@@ -13,30 +13,47 @@
   <article>
     <a class="back" href="../index.html#work">← All projects</a>
     <h1>Jobseeker</h1>
-    <p>I built profiles, direct messaging and email notifications for a recruitment platform that connects job seekers and recruiters.</p>
-    <div class="context">Team software project · September–December 2025<br>Python · Django · PostgreSQL · REST APIs · Azure</div>
+    <p>I built profile editing, direct messaging and automated email notifications for a team recruitment platform deployed on Microsoft Azure.</p>
+    <div class="context">Team software project · September–December 2025<br>Python · Django · PostgreSQL · REST APIs · Microsoft Azure · Jira · Scrum</div>
     <figure>
       <svg class="preview" data-art="06" viewBox="0 0 220 70" aria-hidden="true"></svg>
       <figcaption><strong>Profile → Conversation → Notification</strong>A direct message stays in the platform while an email alerts the recipient.</figcaption>
     </figure>
     <section class="copy">
-      <h2>After finding a match</h2>
-      <p>Our team built Jobseeker so candidates and recruiters could maintain profiles and communicate in the same application. We developed the platform with Django and PostgreSQL and deployed it on Microsoft Azure.</p>
-      <p>My work focused on what happens before and after a match. People need a way to describe themselves, start a conversation and find out when someone responds.</p>
+      <h2>From a profile to a conversation</h2>
+      <p>Our team built Jobseeker for candidates and recruiters. My work covered three points in their interaction. People needed to create and maintain a profile, contact another user and find out about activity while they were away from the site.</p>
+      <p>The team developed the application with Django and PostgreSQL. We organized our work in Scrum, tracked it in Jira and deployed the shared application to Microsoft Azure.</p>
     </section>
     <section class="copy">
-      <h2>Profiles for both sides</h2>
-      <p>I implemented profile creation and editing for job seekers and recruiters. Both groups needed to manage their information over time, so the workflow had to support returning to an existing profile and updating it after the initial setup.</p>
+      <h2>Profiles that people can revisit</h2>
+      <p>I implemented profile creation and editing for both job seekers and recruiters. The first visit and a later update have different starting points. A new user needs to enter information, while a returning user needs to review and change an existing profile.</p>
+      <p>That distinction applies to both sides of the platform. A candidate’s information can change during a search, and a recruiter also needs to keep their profile current.</p>
     </section>
     <section class="copy">
-      <h2>Connecting messages and email</h2>
-      <p>I implemented direct messaging so people could talk inside the application. I also integrated automated email alerts for new messages, job matches and other profile activity.</p>
-      <p>Consider a recruiter reaching out while a candidate is away from the site. The recruiter sends a message through Jobseeker, and the candidate receives an email informing them of the activity. They can then return to the platform to continue the conversation.</p>
+      <h2>What happens when someone sends a message?</h2>
+      <p>I implemented direct messaging inside Jobseeker and integrated automated email alerts. The message gives the two users a place to continue their conversation. The email lets the recipient know there is activity even when they aren’t looking at the application.</p>
+      <div class="detail-block">
+        <h3>Illustrative walkthrough · A recruiter reaches out</h3>
+        <dl>
+          <div><dt>Recruiter</dt><dd>Sends a direct message to a candidate through Jobseeker.</dd></div>
+          <div><dt>Candidate’s inbox</dt><dd>Receives an automated notification about the new message.</dd></div>
+          <div><dt>Back in Jobseeker</dt><dd>The candidate can read the message and reply in the application.</dd></div>
+        </dl>
+      </div>
     </section>
     <section class="copy">
-      <h2>Working as a team</h2>
-      <p>We used Scrum and tracked development in Jira. My profile, messaging and notification work formed part of the shared application that our team deployed to Azure.</p>
+      <h2>What triggered an email</h2>
+      <p>The notification work also covered job matches and other profile activity. These events answer a different question for the recipient. A message means another user has reached out. A match means there is a job to review.</p>
+      <p>My contribution to the match workflow was the email notification. The profiles, conversations and alerts were part of the same application our team shipped.</p>
     </section>
+    <aside class="copy draft-notes" aria-label="Missing project details">
+      <h2>[TO BE ADDED]</h2>
+      <ul>
+        <li><strong>Original screens.</strong> Show the candidate and recruiter profiles from the team release using fictional data. Include the message thread and its corresponding email with addresses removed.</li>
+        <li><strong>Implementation.</strong> Trace one message through the original Django handlers and PostgreSQL records. Identify what triggered the email and which delivery service the team used.</li>
+        <li><strong>Team verification.</strong> Describe a specific integration issue you handled, how you tested the fix and what happened. Confirm which parts of the team project can be shared.</li>
+      </ul>
+    </aside>
     <a class="next" href="01.html">Next · Flight Telemetry Bridge <b>→</b></a>
   </article>
 </main>

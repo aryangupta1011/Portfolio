@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FPGA ADC Peripheral — Aryan Gupta</title>
-  <link rel="stylesheet" href="../style.css?v=swipe2">
+  <link rel="stylesheet" href="../style.css?v=cases1">
   <script src="../site.js?v=swipe2" defer></script>
 </head>
 <body data-project="03">
@@ -13,27 +13,53 @@
   <article>
     <a class="back" href="../index.html#work">← All projects</a>
     <h1>FPGA ADC Peripheral</h1>
-    <p>I designed a peripheral and wrote the drivers that let a 16-bit processor read analog signals from a 12-bit converter.</p>
-    <div class="context">SCOMP · March–May 2026<br>VHDL · Intel MAX 10 · LTC2308 · SPI · Assembly</div>
+    <p>I designed a VHDL peripheral and wrote assembly drivers so a 16-bit SCOMP processor could configure a 12-bit analog-to-digital converter and read its samples.</p>
+    <div class="context">SCOMP · March–May 2026<br>Intel MAX 10 FPGA · VHDL · Quartus Prime · LTC2308 · SPI · Assembly</div>
     <figure>
       <svg class="preview" data-art="03" viewBox="0 0 220 70" aria-hidden="true"></svg>
       <figcaption><strong>Analog input → Digital samples</strong>The staircase illustrates quantization. The actual converter supports 4,096 possible codes.</figcaption>
     </figure>
     <section class="copy">
-      <h2>Giving SCOMP an analog input</h2>
-      <p>The SCOMP processor works with 16-bit words. The LTC2308 analog-to-digital converter accepts a six-bit control word and returns a 12-bit sample over SPI. I designed a memory-mapped peripheral in VHDL to connect them on an Intel MAX 10 FPGA.</p>
-      <p>I wrote assembly drivers to configure the converter, check its status and read the result. The peripheral extends each sample with four leading zeros so the processor receives a full word without changing the sample value.</p>
+      <h2>What the processor sees</h2>
+      <p>The LTC2308 exchanges data serially over SPI. SCOMP works with 16-bit words. I designed and synthesized a memory-mapped peripheral on the MAX 10 FPGA so the assembly code could work with control words, status and results.</p>
+      <div class="detail-block">
+        <h3>A conversion from the driver’s perspective</h3>
+        <dl>
+          <div><dt>Configure</dt><dd>The assembly driver prepares the six-bit control word for the converter.</dd></div>
+          <div><dt>Check status</dt><dd>The driver can poll for completion without blocking until the conversion finishes.</dd></div>
+          <div><dt>Read</dt><dd>The peripheral presents the 12-bit sample in a 16-bit word, with the upper four bits set to zero.</dd></div>
+        </dl>
+      </div>
     </section>
     <section class="copy">
-      <h2>Why wait 100 cycles?</h2>
-      <p>The converter can take up to 1.6 microseconds to complete a conversion. At 50 MHz, each clock cycle lasts 20 nanoseconds. I set the wait to 100 cycles, or 2 microseconds.</p>
-      <p>That leaves 0.4 microseconds of margin, 25% above the specified maximum. The driver can poll a status flag to check whether a result is ready.</p>
+      <h2>Why I chose 100 clock cycles</h2>
+      <p>The converter’s maximum conversion time was 1.6 microseconds. The FPGA clock ran at 50 MHz, so each cycle lasted 20 nanoseconds. That made it possible to express the wait directly in clock cycles.</p>
+      <div class="detail-block">
+        <h3>Timing budget · Calculated from the design</h3>
+        <dl>
+          <div><dt>Required wait</dt><dd>1,600 ns ÷ 20 ns per cycle = 80 cycles</dd></div>
+          <div><dt>Implemented wait</dt><dd>100 cycles × 20 ns = 2,000 ns</dd></div>
+          <div><dt>Margin</dt><dd>20 additional cycles = 400 ns, or 25% of the maximum conversion time</dd></div>
+        </dl>
+      </div>
+      <p>The two microseconds cover the conversion wait. A complete read also involves control and data transfers, so the wait alone doesn’t establish the sampling rate.</p>
     </section>
     <section class="copy">
-      <h2>Sharing the data bus</h2>
-      <p>The processor and peripheral share a bidirectional bus. If two devices try to drive the same lines at once, they can put conflicting values on those lines. I encountered multiple-driver warnings during synthesis.</p>
-      <p>I added tri-state gating so the peripheral drives the bus only during the appropriate read operation. At other times its output goes into a high-impedance state, releasing the bus and resolving the warnings.</p>
+      <h2>Where the four extra bits go</h2>
+      <p>Zero extension keeps the numeric value of a sample intact. For example, a hypothetical 12-bit sample of 0xA35 appears on the bus as 0x0A35. The extra zeros make the sample fit the processor’s word size without adding resolution.</p>
     </section>
+    <section class="copy">
+      <h2>Releasing the shared bus</h2>
+      <p>During synthesis, I ran into multiple-driver warnings on the bidirectional data bus. A peripheral that outputs zero between reads is still driving the wires. Another device trying to put a one on any of those lines would be in contention.</p>
+      <p>I added tri-state gating so the peripheral drove the bus only during its read operation. At other times the outputs entered a high-impedance state. That released the bus and cleared the multiple-driver warnings.</p>
+    </section>
+    <aside class="copy draft-notes" aria-label="Missing project details">
+      <h2>[TO BE ADDED]</h2>
+      <ul>
+        <li><strong>Original interface.</strong> Add the register addresses, control-bit assignments and ready-flag behavior from the submitted design. Include a driver excerpt only if course rules permit it.</li>
+        <li><strong>Verification.</strong> Add a board photo and a waveform showing the 100-cycle wait, result availability and bus release. Include a known input and its observed sample if available.</li>
+      </ul>
+    </aside>
     <a class="next" href="04.html">Next · Adaptive Desk Lamp <b>→</b></a>
   </article>
 </main>
