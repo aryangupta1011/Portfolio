@@ -208,3 +208,6 @@ html:has(.viewer[open]) {overflow:hidden}
   from {transform:translate3d(0,0,0)}
   to {transform:translate3d(var(--travel),0,0)}
 }
+
+.rail {height:20px;overflow:clip}
+.hero {overflow:clip}
