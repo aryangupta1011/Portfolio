@@ -118,7 +118,7 @@ function drawScale() {
         }));
       }
       run(title, steps.map(({t,top})=>({opacity:clamp((h*.465-titleHeight/2-h*.58*t-top-18)/Math.min(65,r*.45))})));
-      run(rail,[{opacity:0},{opacity:1}]);
+
       canvas.hidden = true;
       driven = true;
     } catch {
@@ -135,23 +135,46 @@ function drawScale() {
     light = root.dataset.theme === 'light';
     ink = getComputedStyle(root).getPropertyValue('--ink');
     dpr = Math.min(devicePixelRatio,mobile.matches ? 1.5 : 2);
-    rail.style.setProperty('--travel', (w-16)+'px');
+    cursor = null;
     buildTicks();
     previous = undefined;
     queue();
   }
-  function paint() {
+  // The marker starts at the dial centre. Hide its inward sweep until
+  // the entire ruler has reached the header and progress moves right.
+  let cursor = null, lastFrame = 0, wasVisible = false;
+  function positionMarker(offset, turn, time) {
+    const progress = clamp(offset / distance);
+    const target = (w-16) * (.5 + (progress-.5)*turn);
+    const reveal = hero ? clamp((offset-h*.58)/32) : 1;
+    rail.style.opacity = reveal;
+    // Interpolate fractional CSS pixels between irregular phone scroll events.
+    // Reset on hidden frames, large jumps and reduced motion.
+    if (!mobile.matches || reduce.matches || !reveal || !wasVisible || cursor === null ||
+        Math.abs(target-cursor) > w*.15) {
+      cursor = target;
+    } else {
+      const dt = Math.min(32, Math.max(1,time-lastFrame));
+      cursor += (target-cursor) * (1-Math.exp(-dt/34));
+      if (Math.abs(target-cursor) < .005) cursor = target;
+      else queue();
+    }
+    wasVisible = reveal > 0;
+    lastFrame = time;
+    marker.style.transform = 'translate3d('+cursor+'px,0,0)';
+  }
+  function paint(time) {
     pending = false;
     const offset = Math.max(0,scrollY);
     const turn = hero ? clamp(offset/(h*.58)) : 1;
     const t = reduce.matches ? Number(turn===1) : turn;
-    if (!nativeScroll) marker.style.transform = 'translate3d('+((w-16)*clamp(offset/distance))+'px,0,0)';
+    positionMarker(offset,turn,time);
     // Once unrolled the ticks are static. Only the marker needs to move.
     if (driven || previous === t) return;
     previous = t;
     const top = (.465*h-r)*(1-t) + 2*t;
 
-    rail.style.opacity = t;
+
     if (title) {
       const clearance = h*.465 - titleHeight/2 - offset - top - 18;
       title.style.opacity = reduce.matches ? 1 : clamp(clearance/Math.min(65,r*.45));
@@ -202,10 +225,10 @@ function drawScale() {
     ctx.stroke(path);
   }
   function queue() {
-    if(driven && nativeScroll) return;
+
     if(!pending) pending = requestAnimationFrame(paint);
   }
-  if (hero || !nativeScroll) addEventListener('scroll',queue,{passive:true});
+  addEventListener('scroll',queue,{passive:true});
   const observer = new ResizeObserver(measure);
   observer.observe(document.body);
   if (title) observer.observe(title);

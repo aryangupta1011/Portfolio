@@ -184,13 +184,6 @@ html:has(.viewer[open]) {overflow:hidden}
 /* Keep the progress marker on its own layer, independent of the canvas. */
 .rail {position:absolute;top:100%;left:8px;right:8px;opacity:0;pointer-events:none}
 .rail i {display:block;width:4px;height:20px;margin-left:-2px;background:var(--link);will-change:transform}
-@supports (animation-timeline:scroll(root block)) {
-  .rail i {animation:read-progress auto linear both;animation-timeline:scroll(root block)}
-}
-@keyframes read-progress {
-  from {transform:translate3d(0,0,0)}
-  to {transform:translate3d(var(--travel),0,0)}
-}
 @media(pointer:coarse) {
   header {backdrop-filter:none;background:var(--paper)}
 }
