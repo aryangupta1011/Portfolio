@@ -1,36 +1,47 @@
-# Aryan Gupta — portfolio
+# Aryan Gupta · [aryg.dev](https://aryg.dev)
 
-Open index.html in a browser, or run the following from this directory and visit http://localhost:8000.
+My engineering portfolio, built with HTML, CSS, and vanilla JavaScript. The six case studies cover embedded systems, computer architecture, AI, and web applications.
 
-    python3 -m http.server 8000 --bind 127.0.0.1
+[Explore the projects](https://aryg.dev/#work) · [About me](https://aryg.dev/#about) · [Get in touch](https://aryg.dev/#contact)
 
-No dependencies or build step are required. Edit index.html, style.css and site.js. The six case studies are static HTML in projects/. Edit the matching summaries in index.html and the SVG artwork in site.js.
+[![Homepage in dark mode with a circular dial around my name](docs/screenshots/home.png)](https://aryg.dev)
 
-## Current direction
+## From dial to scroll indicator
 
-Case studies use résumé details and explanatory animations. Keep media under projects/ and add only verified results and approved images.
+As you scroll, the dial around my name unrolls into a ruler below the navigation. The blue marker tracks how far you’ve read. On a phone, a long page can move that marker less than a pixel at a time. I kept fractional positions so slow scrolling still looks smooth.
 
-- Keep the full-height opening centered on Aryan Gupta and his title. No portrait.
-- Keep navigation familiar and visible. Visitors should be able to jump directly to projects, background and contact.
-- Use motion to indicate interaction or reading progress. Respect reduced motion.
-- Use neutral Apple-inspired light and dark themes with limited blue accents. Default to system appearance until the first click on the rotating toggle. site.js unrolls the dial into the scroll ruler. instrument.js draws the pointer field.
+[![Light mode project grid with the dial unrolled above six illustrated project cards](docs/screenshots/projects.png)](https://aryg.dev/#work)
 
-## Switching editors
+## Inside the projects
 
-Open this same folder in either editor. Save changes before switching and check git status and git diff before editing. Avoid concurrent edits to the same file. Commit coherent changes and update this README when a design decision changes.
+I wanted visitors to be able to try the engineering ideas themselves. You can [step through a UART stream](https://aryg.dev/projects/01) to see when the ESP32 sends a UDP packet, [change a mock order’s recovery plan](https://aryg.dev/projects/02), or [turn a virtual knob](https://aryg.dev/projects/03) and watch its 12-bit reading change.
 
-## Preview checklist
+<p align="center">
+  <a href="https://aryg.dev/projects/03"><img src="docs/screenshots/adc.png" width="31%" alt="FPGA diagram tracing two knobs to an LED game"></a>
+  <a href="https://aryg.dev/projects/04"><img src="docs/screenshots/lamp.png" width="31%" alt="Adaptive Desk Lamp introduction and hardware demo"></a>
+  <a href="https://aryg.dev/projects/05"><img src="docs/screenshots/contour.png" width="31%" alt="RISC-V contour example highlighting 124 boundary pixels"></a>
+</p>
 
-Check desktop and phone widths, anchor navigation, project links, keyboard focus, appearance selector and reduced motion. Confirm the contact link opens an email draft.
+The [Adaptive Desk Lamp](https://aryg.dev/projects/04) page shows the hardware and dashboard. The [RISC-V image processor](https://aryg.dev/projects/05) lets you compare the input, contour, and bounding box. [Jobseeker](https://aryg.dev/projects/06) follows an application from the candidate’s note to a recruiter conversation.
 
-## Résumé
+## Run locally
 
-The dialog uses projects/Aryan-Gupta-Resume.pdf and two rendered WebP pages for touch devices. Update both formats together. Check the public copy for private contact information before committing.
+From the repository root, start a static server and open [localhost:8000](http://localhost:8000).
 
-## Deployment
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
-Cloudflare Pages deploys each push to main to https://aryg.dev from the Portfolio repository. GitHub Pages is disabled. The Cloudflare build command is:
+There’s no dependency installation or build step. Cloudflare Pages deploys the site from `main`.
 
-    mkdir -p dist && cp -R index.html site.js instrument.js style.css projects dist/
+## How it’s built
 
-The output directory is dist. Put project media under projects/ or extend the Cloudflare build command when adding new top-level assets. DNS for project subdomains is managed separately.
+| File | Responsibility |
+| --- | --- |
+| [index.html](index.html) | Homepage, project cards, and about tabs |
+| [style.css](style.css) | Responsive layouts, light and dark themes, and reduced motion |
+| [site.js](site.js) | Navigation, theme preference, scroll ruler, and résumé viewer |
+| [instrument.js](instrument.js) | Canvas animation behind the opening dial |
+| [projects/](projects/) | Six case studies, media, and [interactive examples](projects/examples.js) |
+
+[Design and maintenance notes](docs/maintenance.md) cover the preview checklist, résumé assets, and deployment settings.
