@@ -217,6 +217,10 @@ if (!project) {
       }
     };
   }
+  const playback = new IntersectionObserver(([entry]) => {
+    entry.target.classList.toggle("playing", entry.isIntersecting);
+  });
+  playback.observe(get(".stories"));
   const reveal = new IntersectionObserver(entries => {
     if (entries[0].isIntersecting) {
       get("#about").classList.add("entered");
