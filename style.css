@@ -194,3 +194,13 @@ html:has(.viewer[open]) {overflow:hidden}
 @media(pointer:coarse) {
   header {backdrop-filter:none;background:var(--paper)}
 }
+
+.rail {top:calc(100% + 2px)}
+.dial-ticks {position:absolute;top:100%;left:0;width:100%;height:calc(100svh - 63px);overflow:clip;pointer-events:none}
+.dial-ticks i {position:absolute;top:0;left:-.6px;width:1.2px;height:5px;background:color-mix(in srgb,var(--ink) 38%,transparent);transform-origin:50% 0}
+.dial-ticks .mid {height:10px}
+.dial-ticks .major {left:-.825px;width:1.65px;height:16px;background:color-mix(in srgb,var(--ink) 76%,transparent)}
+[data-theme=dark] .dial-ticks i {background:color-mix(in srgb,var(--ink) 30%,transparent)}
+[data-theme=dark] .dial-ticks .major {background:color-mix(in srgb,var(--ink) 64%,transparent)}
+.preview.offscreen * {animation-play-state:paused}
+.dial-ticks:empty {display:none}

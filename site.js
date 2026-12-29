@@ -69,6 +69,63 @@ function drawScale() {
   const nativeScroll = CSS.supports('animation-timeline: scroll(root block)');
   const title = hero?.querySelector('div');
   let w,h,r,dpr,light,ink,titleHeight,distance,previous,pending;
+  // Precompute tick positions once on phones. Scroll-driven transform and
+  // opacity animations avoid repainting a full-height high-DPI canvas.
+  const mobile = matchMedia('(max-width: 760px)');
+  const ticks = document.createElement('div');
+  ticks.className = 'dial-ticks';
+  ticks.setAttribute('aria-hidden','true');
+  canvas.before(ticks);
+  let geometry = '', driven = false, effects = [];
+  function buildTicks() {
+    const use = nativeScroll && hero && mobile.matches && !reduce.matches && 'ScrollTimeline' in window &&
+      CSS.supports('animation-range-end: 100px') && 'rangeEnd' in Animation.prototype;
+    const key = use ? [w,h,titleHeight].join('/') : 'canvas';
+    if (key === geometry) return;
+    geometry = key;
+    effects.forEach(effect => effect.cancel());
+    effects = [];
+    ticks.replaceChildren();
+    driven = false;
+    canvas.hidden = false;
+    if (!use) return;
+    try {
+      const timeline = new ScrollTimeline({source:root,axis:'block'});
+      const run = (element, frames) => {
+        const effect = element.animate(frames,{timeline,fill:'both',rangeStart:'0px',rangeEnd:(h*.58)+'px'});
+        effects.push(effect);
+      };
+      const half = w/2-8;
+      const n = Math.max(40,Math.floor(w/70)*10);
+      const steps = Array.from({length:41},(_,j) => {
+        const t = j/40, top = (.465*h-r)*(1-t)+2*t;
+        const radius = Math.max(18,r*(1-t)), pitch = Math.PI*r/n*(1-t)+10*t;
+        const reach = half*t;
+        const limit = reach/10+Math.PI*radius*(1-t)/pitch;
+        return {t,top,radius,pitch,reach,limit};
+      });
+      for(let i=-n;i<n;i++) {
+        const el = document.createElement('i');
+        const index = Math.abs(i), sign = Math.sign(i);
+        el.className = i%10===0 ? 'major' : i%5===0 ? 'mid' : '';
+        ticks.append(el);
+        run(el,steps.map(({top,radius,pitch,reach,limit,t})=>{
+          const angle = Math.min(Math.PI, Math.max(0,index-reach/10)*pitch/radius);
+          const x = w/2+sign*(Math.min(index*10,reach)+radius*Math.sin(angle));
+          const y = top+radius*(1-Math.cos(angle));
+          const opacity = clamp(limit-index+1) * (index*10>half ? clamp((1-t)*8) : 1);
+          return {transform:'translate3d('+x+'px,'+y+'px,0) rotate('+(sign*angle)+'rad)',opacity};
+        }));
+      }
+      run(title, steps.map(({t,top})=>({opacity:clamp((h*.465-titleHeight/2-h*.58*t-top-18)/Math.min(65,r*.45))})));
+      run(rail,[{opacity:0},{opacity:1}]);
+      canvas.hidden = true;
+      driven = true;
+    } catch {
+      effects.forEach(effect=>effect.cancel());
+      ticks.replaceChildren();
+    }
+  }
   function measure() {
     w = root.clientWidth;
     h = hero?.clientHeight || 1;
@@ -77,8 +134,9 @@ function drawScale() {
     distance = Math.max(1,root.scrollHeight-innerHeight);
     light = root.dataset.theme === 'light';
     ink = getComputedStyle(root).getPropertyValue('--ink');
-    dpr = Math.min(devicePixelRatio,2);
+    dpr = Math.min(devicePixelRatio,mobile.matches ? 1.5 : 2);
     rail.style.setProperty('--travel', (w-16)+'px');
+    buildTicks();
     previous = undefined;
     queue();
   }
@@ -89,10 +147,10 @@ function drawScale() {
     const t = reduce.matches ? Number(turn===1) : turn;
     if (!nativeScroll) marker.style.transform = 'translate3d('+((w-16)*clamp(offset/distance))+'px,0,0)';
     // Once unrolled the ticks are static. Only the marker needs to move.
-    if (previous === t) return;
+    if (driven || previous === t) return;
     previous = t;
     const top = (.465*h-r)*(1-t) + 2*t;
-    rail.style.transform = 'translate3d(0,'+top+'px,0) scaleX('+t+')';
+
     rail.style.opacity = t;
     if (title) {
       const clearance = h*.465 - titleHeight/2 - offset - top - 18;
@@ -144,6 +202,7 @@ function drawScale() {
     ctx.stroke(path);
   }
   function queue() {
+    if(driven && nativeScroll) return;
     if(!pending) pending = requestAnimationFrame(paint);
   }
   if (hero || !nativeScroll) addEventListener('scroll',queue,{passive:true});
@@ -151,7 +210,7 @@ function drawScale() {
   observer.observe(document.body);
   if (title) observer.observe(title);
   addEventListener('resize', () => {
-    if (root.clientWidth !== w || Math.min(devicePixelRatio,2) !== dpr) measure();
+    if (root.clientWidth !== w || Math.min(devicePixelRatio,mobile.matches ? 1.5 : 2) !== dpr) measure();
     else distance = Math.max(1,root.scrollHeight-innerHeight);
     queue();
   });
@@ -232,6 +291,10 @@ for (const svg of document.querySelectorAll("[data-art]")) {
 }
 
 if (!project) {
+  const visibility = new IntersectionObserver(entries => {
+    for (const item of entries) item.target.classList.toggle('offscreen', !item.isIntersecting);
+  });
+  document.querySelectorAll('.card .preview').forEach(svg=>visibility.observe(svg));
   const topics = document.querySelectorAll(".topics button");
   for (const button of topics) {
     button.onclick = () => {
