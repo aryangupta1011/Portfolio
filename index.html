@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aryan Gupta</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+  <script src="instrument.js" defer></script>
+</head>
+<body>
+<header></header>
+<main>
+  <section class="hero" id="home">
+    <canvas aria-hidden="true"></canvas>
+    <div>
+      <h1>Aryan Gupta</h1>
+      <p>Computer Engineering · Embedded Systems &amp; Software</p>
+    </div>
+    <a class="explore" href="#work">Explore projects <span>↓</span></a>
+  </section>
+  <section id="work">
+    <h2>Selected projects</h2>
+    <div class="grid"></div>
+  </section>
+  <section id="about">
+    <h2>About me</h2>
+    <p class="intro">I’m Aryan, a computer engineering student at Georgia Tech. I like being able to follow a signal all the way from a sensor to the screen where someone makes a decision.</p>
+    <div class="facts">Atlanta, GA <span>·</span> Georgia Tech <span>·</span> Class of 2028</div>
+    <div class="topics" role="group" aria-label="More about me">
+      <button aria-pressed="true" aria-controls="flight">Flight systems</button>
+      <button aria-pressed="false" aria-controls="racing">Racing</button>
+      <button aria-pressed="false" aria-controls="rockets">Rocketry</button>
+    </div>
+    <div class="stories" aria-live="polite">
+      <div class="story" id="flight">
+        <svg viewBox="0 0 240 144" aria-hidden="true">
+          <path d="M26 56h38v38H26zM36 66h18v18H36zM147 48h70v48h-70zM173 96v10h18V96M161 106h42M34 49v7m11-7v7m11-7v7M34 94v7m11-7v7m11-7v7"/>
+          <path class="trace" pathLength="100" d="M64 75H85L91 62L101 90L110 50L119 75H147M157 75h10l5-11 7 19 7-26 6 18h15"/>
+        </svg>
+        <div><h3>Keeping a two-way link open</h3>
+        <p>On Georgia Tech’s Propulsive Landers team, I wrote firmware to send flight data to a ground station. The part I liked most was figuring out how to keep listening for commands while the data kept coming in.</p></div>
+      </div>
+      <div class="story" id="racing" hidden>
+        <svg viewBox="395 30 1070 1040" role="img" aria-label="Circuit de Monaco">
+          <defs>
+            <path id="circuit" pathLength="100" d="
+              M733 449 L872 445 L928 427 L1078 422
+              Q1130 388 1130 375 C1137 316 1068 282 1098 228
+              C1111 206 1162 170 1194 138
+              C1227 103 1260 66 1284 70
+              Q1299 71 1299 98
+              C1299 147 1306 216 1319 214
+              C1334 212 1311 145 1333 135
+              C1346 128 1414 119 1422 135
+              Q1428 141 1420 166 L1398 251
+              Q1347 360 1320 388
+              C1276 432 1201 475 1135 495
+              L1065 506 Q926 508 889 511
+              L886 539 L817 542 Q793 526 785 526
+              C720 524 608 521 589 534
+              C570 551 553 619 549 661
+              Q561 674 562 686 L565 790
+              Q564 805 540 834
+              C521 867 562 921 574 928
+              Q613 965 629 970
+              C651 979 664 997 656 1015
+              Q651 1034 633 1033
+              C594 1032 520 1027 499 1020
+              Q479 1013 489 981 Q495 965 477 944
+              C434 898 431 794 441 685
+              Q448 613 464 579
+              C487 519 534 441 543 441
+              Q548 440 586 448 Z"/>
+          </defs>
+          <use href="#circuit" stroke-width="23" opacity=".15"/>
+          <use href="#circuit" class="trace" style="stroke-width:10"/>
+          <path d="M733 430v38" stroke-width="9"/>
+        </svg>
+        <div><h3>Following Formula 1</h3>
+        <p>Off the clock, I follow F1. What keeps me watching is the engineering behind the racing. One of my favorite examples is Monaco’s hairpin. Teams can adjust the steering ratio so a driver gets more turn from the front wheels with the same steering input.</p></div>
+      </div>
+      <div class="story" id="rockets" hidden>
+        <svg viewBox="0 0 240 144" aria-hidden="true">
+          <path d="M24 119h192M44 115v8m38-8v8m38-8v8m38-8v8m38-8v8"/>
+          <path class="trace" pathLength="100" d="M44 119Q86 14 196 23"/>
+          <g class="launch" transform="translate(184 23) rotate(83)"><path d="M-6 11v-21l6-12 6 12v21zM-6 1l-7 12 7-2M6 1l7 12-7-2"/><circle r="2"/></g>
+        </svg>
+        <div><h3>My first high-power certification</h3>
+        <p>With the AIAA chapter in Athens, I designed and built a rocket that flew above 2,000 feet and exceeded 300 mph. That flight earned me my Level 1 high-power rocketry certification from the National Association of Rocketry.</p></div>
+      </div>
+
+    </div>
+  </section>
+</main>
+<footer id="contact"></footer>
+</body>
+</html>
