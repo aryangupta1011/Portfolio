@@ -13,47 +13,73 @@
   <article>
     <a class="back" href="../index.html#work">← All projects</a>
     <h1>Jobseeker</h1>
-    <p>I built profile editing, direct messaging and automated email notifications for a team recruitment platform deployed on Microsoft Azure.</p>
-    <div class="context">Team software project · September–December 2025<br>Python · Django · PostgreSQL · REST APIs · Microsoft Azure · Jira · Scrum</div>
-    <figure>
-      <svg class="preview" data-art="06" viewBox="0 0 220 70" aria-hidden="true"></svg>
-      <figcaption><strong>Profile → Conversation → Notification</strong>A direct message stays in the platform while an email alerts the recipient.</figcaption>
+    <p>I worked on both sides of a hiring platform, from the note a candidate adds to an application to the conversation a recruiter starts after reading it.</p>
+    <div class="context">CS 2340 · Five-person team · Fall 2025<br>Python · Django · Leaflet · Jira</div>
+    <figure class="project-photo ">
+      <img width="1820" height="1341" src="job-board.webp" loading="lazy" alt="Recruiter board with seven applicant markers in the Atlanta area and five application stages">
+      <figcaption><strong>Seven applicants for one opening</strong>I added the map to our team’s application board. All screenshots on this page come from a local run with fictional accounts and sample data.</figcaption>
     </figure>
     <section class="copy">
-      <h2>From a profile to a conversation</h2>
-      <p>Our team built Jobseeker for candidates and recruiters. My work covered three points in their interaction. People needed to create and maintain a profile, contact another user and find out about activity while they were away from the site.</p>
-      <p>The team developed the application with Django and PostgreSQL. We organized our work in Scrum, tracked it in Jira and deployed the shared application to Microsoft Azure.</p>
+      <h2>One opening, two perspectives</h2>
+      <p>We built Jobseeker to help people find openings, apply and stay in touch with recruiters. On the other side, recruiters could post jobs and track candidates from the first application through to an offer.</p>
+      <p>I’ll walk through one opening from both sides. Alex is applying for a firmware internship. Morgan is reviewing seven applications for that role and deciding who to interview.</p>
+      <p>I was one of two backend developers on our five-person team. I created the Jira tickets for all three sprints and worked on the Django models, views and templates behind applications, job editing, messaging and the applicant map. My teammates handled the overall architecture, PostgreSQL setup and Azure deployment.</p>
     </section>
     <section class="copy">
-      <h2>Profiles that people can revisit</h2>
-      <p>I implemented profile creation and editing for both job seekers and recruiters. The first visit and a later update have different starting points. A new user needs to enter information, while a returning user needs to review and change an existing profile.</p>
-      <p>That distinction applies to both sides of the platform. A candidate’s information can change during a search, and a recruiter also needs to keep their profile current.</p>
+      <h2>What belongs on an application?</h2>
+      <p>Alex might want to talk about serial communication for this opening and a completely different project for another one. Putting that information on Alex’s profile would mean every recruiter sees the same pitch. I added an optional note to the application itself, so each job gets its own version.</p>
+      <p>I put the text box right on the listing. If Alex has something to add, it goes in with the application. Otherwise, one click is enough to apply.</p>
+      <p>I also had to handle what happens on a second click. The Django view checks for an existing application and gives Alex a warning if it finds one. The database enforces the same rule by making the combination of candidate and job unique. That second check matters if two requests arrive close together.</p>
     </section>
+    <figure class="project-photo square">
+      <img width="1030" height="1035" src="job-apply.webp" loading="lazy" alt="Job listing with a tailored note entered beneath the description">
+      <figcaption><strong>Applying from the listing</strong>Alex can send a note without leaving the listing. The application also works with the field left blank.</figcaption>
+    </figure>
     <section class="copy">
-      <h2>What happens when someone sends a message?</h2>
-      <p>I implemented direct messaging inside Jobseeker and integrated automated email alerts. The message gives the two users a place to continue their conversation. The email lets the recipient know there is activity even when they aren’t looking at the application.</p>
-      <div class="detail-block">
-        <h3>Illustrative walkthrough · A recruiter reaches out</h3>
-        <dl>
-          <div><dt>Recruiter</dt><dd>Sends a direct message to a candidate through Jobseeker.</dd></div>
-          <div><dt>Candidate’s inbox</dt><dd>Receives an automated notification about the new message.</dd></div>
-          <div><dt>Back in Jobseeker</dt><dd>The candidate can read the message and reply in the application.</dd></div>
-        </dl>
-      </div>
+      <h2>Who can change what?</h2>
+      <p>After applying, Alex can go back and edit the note. I built that as an update to the existing application so Alex keeps the original submission and its place in Morgan’s review process.</p>
+      <p>Morgan has a different reason to come back. The team might change the location or add a required skill after the listing goes live. I built a separate editing flow so Morgan can update the posting without taking it down and starting over.</p>
+      <p>Both forms need an ownership check. On the candidate side, I check who submitted the application. On the recruiter side, I check who posted the job. Those checks run on the server, so they still apply if someone opens an edit URL directly.</p>
     </section>
+    <figure class="project-photo square">
+      <img width="1030" height="570" src="job-note.webp" loading="lazy" alt="Edit note form for the firmware internship">
+      <figcaption><strong>Revising an application</strong>Editing the note keeps the original application in place.</figcaption>
+    </figure>
     <section class="copy">
-      <h2>What triggered an email</h2>
-      <p>The notification work also covered job matches and other profile activity. These events answer a different question for the recipient. A message means another user has reached out. A match means there is a job to review.</p>
-      <p>My contribution to the match workflow was the email notification. The profiles, conversations and alerts were part of the same application our team shipped.</p>
+      <h2>Where are the applicants?</h2>
+      <p>One of my teammates had already built a map that helped candidates find jobs. I wanted to answer the reverse question for Morgan. For this particular opening, where are the applicants based?</p>
+      <p>I added a map to each job on the recruiter’s Kanban board. Morgan can open it above the application stages and see the geographic spread of that job’s candidates without leaving the board.</p>
+      <p>I used Leaflet to place a marker for each applicant with coordinates on their profile. Rather than opening every map at the same zoom level, I fit the view around those markers. Seven applicants around Atlanta call for a different view than seven applicants spread across the country.</p>
+      <p>The map only loads when Morgan opens it for the first time. After that, the button hides and shows the same map. Anyone without a location still appears in their column on the board, even if they don’t have a pin.</p>
     </section>
-    <aside class="copy draft-notes" aria-label="Missing project details">
-      <h2>[TO BE ADDED]</h2>
-      <ul>
-        <li><strong>Original screens.</strong> Show the candidate and recruiter profiles from the team release using fictional data. Include the message thread and its corresponding email with addresses removed.</li>
-        <li><strong>Implementation.</strong> Trace one message through the original Django handlers and PostgreSQL records. Identify what triggered the email and which delivery service the team used.</li>
-        <li><strong>Team verification.</strong> Describe a specific integration issue you handled, how you tested the fix and what happened. Confirm which parts of the team project can be shared.</li>
-      </ul>
-    </aside>
+    <figure class="project-photo portrait">
+      <img width="1030" height="2050" src="job-edit.webp" loading="lazy" alt="Job posting editor with location, skills and job details">
+      <figcaption><strong>The recruiter’s side</strong>I added the editing workflow for existing postings. The location here describes the job itself, while the map at the top of this page shows applicants.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>From an application to a conversation</h2>
+      <p>Alex’s note mentions building a telemetry bridge. Morgan wants to know how it handled incoming data, so they open Alex’s profile and click Message. Alex can reply from the inbox without leaving Jobseeker.</p>
+      <p>I built the inbox and conversation views around a shared thread. Each message records who sent it and when, and the server checks that the person reading or replying belongs to the conversation.</p>
+      <p>One challenge during development was that clicking Message again started an empty chat. I changed the lookup to reuse an existing thread with exactly those two people, so either person can pick up where they left off.</p>
+    </section>
+    <figure class="project-photo ">
+      <img width="1562" height="783" src="job-thread.webp" loading="lazy" alt="Four messages between Morgan and Alex about serial data and the interview">
+      <figcaption><strong>Returning to the same conversation</strong>The recruiter can follow up on the project mentioned in the application without losing earlier replies.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>Contacting someone outside the app</h2>
+      <p>Sometimes Morgan just wants to send an email. Early in development I tried a Django email view that wrote messages to the development console. That was useful for checking the output, but it didn’t give the sender a way to work from their own inbox.</p>
+      <p>I changed the profile action so Morgan can choose Gmail, Outlook, Yahoo Mail or the default email app. Jobseeker fills in the recipient and opens a draft. Morgan can review it, add an attachment and decide when to send it. That exchange stays in email, separate from the chat history.</p>
+    </section>
+    <figure class="project-photo portrait">
+      <img width="560" height="498" src="job-profile.webp" loading="lazy" alt="Email service picker showing Gmail, Outlook, Yahoo and the default app">
+      <figcaption><strong>Email from a profile</strong>The contact button opens this picker. Messages sent through email stay separate from the Jobseeker inbox.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>Bringing both sides together</h2>
+      <p>By our final demo, all the features I worked on were running together. A candidate could apply with a personal note, a recruiter could review the applicant pool on the board, and either person could follow up through the inbox.</p>
+      <p>What I liked most about working on both sides was seeing how a small detail on one screen became useful on another. For Alex, the note was a couple of sentences about a project. For Morgan, it was the first question to ask in an interview.</p>
+    </section>
     <a class="next" href="01.html">Next · Flight Telemetry Bridge <b>→</b></a>
   </article>
 </main>

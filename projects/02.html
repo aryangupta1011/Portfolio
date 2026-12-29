@@ -6,6 +6,8 @@
   <title>Telco Order Tower — Aryan Gupta</title>
   <link rel="stylesheet" href="../style.css?v=cases1">
   <script src="../site.js?v=swipe2" defer></script>
+  <link rel="stylesheet" href="examples.css">
+  <script defer src="examples.js"></script>
 </head>
 <body data-project="02">
 <header></header>
@@ -13,48 +15,94 @@
   <article>
     <a class="back" href="../index.html#work">← All projects</a>
     <h1>Telco Order Tower</h1>
-    <p>I built a telecom order recovery workflow that connects a customer’s description to a stalled order, proposes a resolution and waits for approval before making a change.</p>
-    <div class="context">Tech Mahindra Americas · AI internship · February–May 2026<br>Python · LangGraph · LangChain · FastAPI · React · PostgreSQL · Redis</div>
-    <figure>
-      <svg class="preview" data-art="02" viewBox="0 0 220 70" aria-hidden="true"></svg>
-      <figcaption><strong>Report → Coordinator → Specialist</strong>A coordinator routes each case to a specialist. The customer still decides whether to proceed.</figcaption>
+    <p>I built a prototype that takes a customer’s question about a stalled telecom order, finds what went wrong and walks them through a possible fix.</p>
+    <div class="context">AI internship · February–May 2026<br>Python · LangGraph · LangChain · FastAPI · React · PostgreSQL · Redis</div>
+    <figure class="project-photo">
+      <img src="telco-orders.webp" width="1800" height="1095" alt="One order needs attention" loading="lazy">
+      <figcaption><strong>One order needs attention</strong>The customer sees a problem with order #1048 alongside three other orders. These screenshots use the original interface running locally with fictional records and simulated backend responses.</figcaption>
     </figure>
     <section class="copy">
-      <h2>Which order went wrong?</h2>
-      <p>In telecom order processing, an order that stops moving through its normal workflow is called a fallout. A customer can describe the symptom without knowing the internal failure category or which backend case it belongs to.</p>
-      <p>I built the natural language routing layer to solve both parts of that problem. It identifies the category of failure and matches the customer’s description to a structured order case. In LangGraph, a coordinator routes the work to specialist agents for diagnosis and a proposed resolution.</p>
+      <h2>Why hasn’t my phone shipped?</h2>
+      <p>Say you ordered a phone last week. The delivery date has passed, and the order still says it’s processing. The warehouse knows the model is out of stock. All you know is that your phone hasn’t arrived.</p>
+      <p>My first job was to connect those two views. If you already knew which order was stuck, you could select it directly. Otherwise, you could describe the problem in your own words. I limited the search to your open cases and checked that the suggested match belonged to you.</p>
+    </section>
+    <figure class="project-photo">
+      <img src="telco-detail.webp" width="1800" height="1481" alt="What’s holding up order #1048?" loading="lazy">
+      <figcaption><strong>What’s holding up order #1048?</strong>Payment went through, but the phone is out of stock. Get Support starts a recovery attempt for this order.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>From brief to prototype</h2>
+      <p>The brief I received during my internship outlined a coordinator and a set of specialists for different parts of the order process. I was the sole developer on the prototype. I started by sketching out what information each specialist would need and when it should hand control back.</p>
+      <p>I mapped the workflow as a state machine in LangGraph. Each specialist needed to read the case, use its own tools and report back. I built a shared factory to create those steps from the same template. My first plan covered six specialists. I later added a seventh for order management.</p>
+    </section>
+    <figure class="project-photo ">
+      <img src="tower3.webp" width="1600" height="900" loading="lazy" alt="Coordinator routing requests to seven specialists and a customer approval step">
+      <figcaption><strong>From a support request to a decision</strong>This diagram from my demo presentation shows how a case can loop back to the coordinator or move to manual review.</figcaption>
+    </figure>
+
+    <section class="copy">
+      <h2>Choosing a recovery plan</h2>
+      <p>Once the system had an error code, it retrieved active recovery plans from PostgreSQL. Each plan described conditions and steps. In LangGraph, a coordinator could route work to inventory, billing, credit, dispatch, product, order management or customer communication. After each specialist reported back, the coordinator chose what to do next.</p>
+      
+      <p>Before a specialist could act on a proposed replacement, I wanted the customer to have a say. I used a LangGraph interrupt to pause the workflow and wait for a reply. The customer could accept the proposal or send feedback explaining why it didn’t work. The workflow could then continue from the saved state.</p>
+    </section>
+    <figure class="lab"><h3>An out-of-stock phone</h3><div class="ticket"><small>EXAMPLE ORDER &nbsp; / &nbsp; INVENTORY</small><h4>Which option works for you?</h4><p>The phone you ordered is unavailable. Choose a different model at the same price or keep this one and wait for new stock.</p><div class="choices"><button data-plan="0" aria-pressed="true">Switch models</button><button data-plan="1" aria-pressed="false">Wait for stock</button></div></div><div class="path" aria-live="polite" id="route"></div><figcaption>Interactive walkthrough using a fictional order. It illustrates the decision process without contacting the backend.</figcaption></figure>
+    <figure class="project-photo">
+      <img src="telco-proposal.webp" width="1800" height="1283" alt="The customer gets the final choice" loading="lazy">
+      <figcaption><strong>The customer gets the final choice</strong>Here the proposed replacement costs the same. The customer can accept it or explain why they’d prefer to wait.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>One order, two conversations</h2>
+      <p>One of the stranger bugs showed up when a customer asked for help a second time. They’d get an initial update from the coordinator, then nothing.</p>
+      <p>I was using the case ID to look up the saved conversation. That worked when someone came back to answer a question. It broke down when they wanted to start over. Both actions pointed to the same saved state.</p>
+      <p>I gave each attempt its own ID. Now the same order can have one open problem and several attempts to solve it. A reply picks up the right conversation, while a fresh request starts with a clean slate.</p>
     </section>
     <section class="copy">
-      <h2>Where automation stops</h2>
-      <p>I used a LangGraph interrupt to pause the workflow with a proposed resolution written in plain English. The customer can review what the system intends to do before it invokes a tool.</p>
-      <div class="detail-block">
-        <h3>The approval boundary</h3>
-        <dl>
-          <div><dt>Before approval</dt><dd>Identify the case, diagnose the problem and present the proposed change.</dd></div>
-          <div><dt>Waiting</dt><dd>Pause the workflow at the customer decision.</dd></div>
-          <div><dt>After approval</dt><dd>Resume the workflow and invoke the relevant tool through a Model Context Protocol (MCP) server.</dd></div>
-        </dl>
-      </div>
-      <p>The distinction matters because matching a report to the right case and obtaining permission to change that case are separate decisions.</p>
+      <h2>When the model skipped a step</h2>
+      <p>The coordinator occasionally marked a case resolved before the customer had seen a proposal. The prompt already told it when to involve the customer.</p>
+      <p>I added a check to the routing logic. When the model proposed closing a case, the code looked for a customer step in the retrieved instructions and checked whether the customer specialist had run. If that step was missing, the workflow went to the customer specialist instead.</p>
+      <p>This check catches a skipped visit. Verifying that a specific change received explicit approval is a separate question.</p>
     </section>
     <section class="copy">
-      <h2>Following a case through the system</h2>
-      <p>I built a FastAPI backend that streamed live logs to the browser using server-sent events. The two React interfaces used Vite. PostgreSQL and Redis made up the data layer, and I used Docker Compose to run the services together.</p>
-      <p>The event stream let the interface show progress while a case was being processed. The interrupt controlled when processing could continue.</p>
+      <h2>Keeping the next step focused</h2>
+      <p>To make the workflow easier to debug, each agent logged the instructions and case details it received. Then I noticed what happened when I sent the whole log to the next agent. Earlier messages contained their own copies of the history, so the same information kept coming back inside later entries.</p>
+      <p>I changed how I prepared the model’s input. Alongside the current case, I sent a consistent summary of the five most recent steps, including each agent’s response, where it sent the case next and which tools it called. The operations dashboard kept the full history for debugging.</p>
+    </section>
+    <figure class="project-photo">
+      <img src="telco-queue.webp" width="1800" height="1095" alt="The same order from the operations side" loading="lazy">
+      <figcaption><strong>The same order from the operations side</strong>An operator can filter for orders that need attention. The first row shows the inventory issue behind the message Alex saw.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>Making progress visible</h2>
+      <p>Alex wants to know when the phone will ship. An operator looking at the same order needs to know which system stopped it and what’s already been tried. I gave those two views different levels of detail.</p>
+      <p>I built a FastAPI backend that streamed updates to the React interface using server-sent events. Customers could follow an active request, while an operations dashboard exposed execution history and recovery plan outcomes.</p>
+      <p>The database setup defined 82 synthetic customer records, 22 error codes and 26 recovery plans. That let me examine scenarios such as inventory shortages, billing issues and failed number transfers without using live customer records.</p>
+    </section>
+    <figure class="project-photo ">
+      <img src="tower2.webp" width="1600" height="900" loading="lazy" alt="Four layers of the prototype from the React interface to data storage and MCP servers">
+      <figcaption><strong>The architecture I presented</strong>The interface received progress updates while the backend coordinated the work. The tools connected to mock services.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>What actually pauses for approval?</h2>
+      <p>The React page could show inventory checks as they happened, but seeing a progress update and responding to an offer required different paths through the backend.</p>
+      <p>FastAPI streamed updates to the browser over a one-way connection. When the customer responded, the browser sent a separate request with the attempt ID. LangGraph used that ID to find the paused workflow and continue from the proposal.</p>
+      <p>The prototype kept those checkpoints in memory. PostgreSQL preserved order records and case history, but restarting the backend could still lose a pending conversation. A production version would need durable checkpoints.</p>
     </section>
     <section class="copy">
-      <h2>Testing without live customer records</h2>
-      <p>I created a synthetic environment with more than 80 seeded accounts across 22 error configurations. That gave me known cases against which to check routing decisions without using production customer data.</p>
-      <p>I also built a provider fallback in LangChain. Google Gemini was the primary provider, with Groq as the fallback for rate limits or outages. A provider failure and a misrouted order require different checks. A successful response from a backup provider still needs to identify the correct case.</p>
+      <h2>How much should one failed attempt count?</h2>
+      <p>Suppose a recovery plan starts with a 90% success estimate and its first recorded attempt fails. Using only that attempt would give the plan a score of zero.</p>
+      <p>I built a scoring helper that gave the starting estimate the weight of five observations. In this example, one failure brings the estimate down to 75%. As more attempts accumulate, the observed results carry more of the weight. The retrieval step still sorted plans by their stored success rates.</p>
     </section>
-    <aside class="copy draft-notes" aria-label="Missing project details">
-      <h2>[TO BE ADDED]</h2>
-      <ul>
-        <li><strong>Agent roles.</strong> Confirm whether the original count of seven included the coordinator and list the specialists in that version.</li>
-        <li><strong>Approved walkthrough.</strong> Use one synthetic case from the internship build. Include the report, expected route, proposed fix, approval screen and observed outcome.</li>
-        <li><strong>Failure testing.</strong> Document one routing or provider failure and how the system behaved. Include only results cleared for public release.</li>
-      </ul>
-    </aside>
+    <figure class="lab"><h3>How a plan earns its score</h3><label for="fail">Failed attempts after a 90% starting estimate</label><input id="fail" type="range" min="1" max="10" value="1"><div class="score" aria-live="polite"></div><figcaption>An example using the scoring helper’s formula. The starting estimate carries the weight of five observations.</figcaption></figure>
+    <figure class="project-photo">
+      <img src="telco-metrics.webp" width="1800" height="1431" alt="Recovery plans and recent cases" loading="lazy">
+      <figcaption><strong>Recovery plans and recent cases</strong>The first row shows the example above. One unsuccessful attempt brings the score down from 90% to 75%. These figures illustrate the calculation using synthetic data.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>What the demo showed</h2>
+      <p>I presented the working prototype with seven Model Context Protocol (MCP) servers. Each exposed tools for one part of the order process. For example, the inventory specialist could ask a tool whether a replacement phone was available.</p>
+      <p>I wrote mock services behind those tools and used synthetic orders throughout the demo. That let me walk through the recovery process without access to live customer records or company systems.</p>
+    </section>
     <a class="next" href="03.html">Next · FPGA ADC Peripheral <b>→</b></a>
   </article>
 </main>

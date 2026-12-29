@@ -13,47 +13,78 @@
   <article>
     <a class="back" href="../index.html#work">← All projects</a>
     <h1>Adaptive Desk Lamp</h1>
-    <p>We retrofitted a desk lamp to respond to room lighting and proximity. I integrated the light and distance sensors with the ESP32 and worked with my teammate on LED brightness control.</p>
-    <div class="context">ECE 4180 · Final project · November–December 2026<br>ESP32 · C++ · PlatformIO · I²C · ADC · PWM · SPI</div>
-    <figure>
-      <svg class="preview" data-art="04" viewBox="0 0 220 70" aria-hidden="true"></svg>
-      <figcaption><strong>Distance + ambient light → Brightness</strong>The changing beam illustrates the lamp’s response to sensor input.</figcaption>
+    <p>Aditya and I took apart a rechargeable desk lamp and gave it two new abilities. It adjusts to the light on my desk and switches off when I leave.</p>
+    <div class="context">ECE 4180 · Final project · November–December 2026<br>ESP32 · C++ · PlatformIO · I²C · ADC · PWM · Wi-Fi</div>
+    <figure class="project-photo portrait">
+      <video controls playsinline preload="none" poster="lamp-demo.jpg" src="lamp-demo.mp4" aria-label="Adaptive desk lamp demonstration" style="display:block;max-width:100%;max-height:70vh;border-radius:16px;margin:auto"></video>
+      <figcaption><strong>Watch the lamp in action</strong> A 50-second demonstration of the finished retrofit.</figcaption>
     </figure>
     <section class="copy">
-      <h2>Why measure distance as well as light?</h2>
-      <p>As daylight changes, the same lamp setting can leave a desk too dim in the evening or brighter than necessary during the day. We wanted the lamp to respond to the light already available at the desk and to how close someone was to it.</p>
-      <p>A photoresistor can detect a change in illumination. It can’t tell how far away the person at the desk is. We added a time-of-flight sensor to give the controller a second measurement.</p>
+      <h2>Starting with an ordinary desk lamp</h2>
+      <p>For our final project, Aditya and I wanted to see how much we could change about the way a lamp worked while keeping the hardware it came with. The lamp already had warm and cool LEDs, a rechargeable battery and a circuit to drive the lights. We kept all three.</p>
+      <p>The part we wanted to rethink was the brightness control. I wanted to set how bright I liked my desk once and let the lamp handle the adjustments throughout the day. To do that, we needed to figure out what the lamp could actually tell about its surroundings.</p>
     </section>
     <section class="copy">
-      <h2>Two paths into the ESP32</h2>
-      <p>I integrated the VL53L0X distance sensor over I²C. It measures the travel time of reflected light and returns a digital distance reading. The photoresistors use a different path. Their resistance changes with light, and the ESP32’s analog-to-digital converter measures the resulting voltage.</p>
-      <div class="detail-block">
-        <h3>Hardware in the retrofit</h3>
-        <dl>
-          <div><dt>Distance</dt><dd>VL53L0X → I²C → ESP32</dd></div>
-          <div><dt>Ambient light</dt><dd>Photoresistors → analog voltage → ESP32 ADC</dd></div>
-          <div><dt>Brightness</dt><dd>ESP32 PWM output → LED driver → lamp</dd></div>
-          <div><dt>Display</dt><dd>ESP32 → SPI → TFT display for system information</dd></div>
-        </dl>
-      </div>
+      <h2>Two questions for one lamp</h2>
+      <p>If the sun goes down while I’m working, I want the lamp to brighten up. If I’ve already left, I’d rather it stay off. A light sensor alone gives almost the same reading in both situations.</p>
+      <p>We paired a light sensor with a time-of-flight distance sensor. The light reading drives the brightness calculation. The distance sensor gives the controller a way to suppress the output when the desk appears unoccupied.</p>
+    </section>
+    <figure class="project-photo portrait">
+      <img src="finalLamp.webp" width="960" height="1280" loading="lazy" alt="Retrofitted desk lamp with electronics above the shade and wires along its stem">
+      <figcaption><strong>The finished lamp</strong>We mounted the electronics above the shade and routed the wiring along the existing stand.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>My part of the build</h2>
+      <p>I wired the entire prototype on a breadboard and built the dashboard. I also got the sensors talking to the ESP32-S3 and connected their readings to Aditya’s lamp-control code.</p>
+      <p>Aditya led the teardown and reverse engineering. I helped him work out what a few of the components did. He also 3D-printed the enclosure and did most of the soldering when we moved the circuit onto a protoboard.</p>
+      <p>The distance sensor communicates over I²C. The light sensor in our final design produces an analog voltage, which the ESP32 samples with its built-in converter. The two readings enter the controller in different units and serve different purposes.</p>
+    </section>
+    <figure class="project-photo pair">
+      <img src="lamp-bench.jpg" alt="Testing the lamp on the electronics bench" loading="lazy">
+      <img src="collage.webp" width="720" height="1280" loading="lazy" alt="LED board inside the shade and oscilloscope traces from the bench">
+      <figcaption><strong>Inside the shade</strong>The lamp’s LED assembly and a bench capture of the drive signals.</figcaption>
+    </figure>
+    <figure class="project-photo">
+      <img src="lamp-circuit.webp" width="1998" height="2481" alt="Lamp wiring schematic showing the ESP32-S3, sensors and original LED driver" loading="lazy">
+      <figcaption><strong>Reusing the original LED driver</strong>The dashed red box marks the existing lamp circuit. We measured its control signals with an oscilloscope and used the ESP32 to drive the warm and cool channels at 16 kHz.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>Why we changed light sensors</h2>
+      <p>We originally wanted to measure the color of the surrounding light as well as its intensity. Two RGB sensors stopped working after we moved the circuit onto a protoboard. We couldn’t establish the cause.</p>
+      <p>We switched to a photoresistor. That kept the brightness feedback loop working with a simpler input, at the cost of losing the ambient color measurement. The lamp still had warm and cool LED channels, so it could adjust its output color without measuring the room’s color.</p>
     </section>
     <section class="copy">
-      <h2>Changing the brightness</h2>
-      <p>I worked with my teammate on pulse-width modulation (PWM). The controller changes the fraction of each cycle that the LEDs spend on. That fraction is the duty cycle. The control logic uses both sensor inputs to decide how to adjust the output.</p>
-      <p>The distinction between the sensor readings and the output is important. A distance reading has units of length, an ADC reading is a digital code, and a PWM duty cycle is a fraction. A raw reading from either sensor needs a rule that translates it into a brightness setting.</p>
+      <h2>From a voltage to a brightness setting</h2>
+      <p>The photoresistor gave us about 80–90 millivolts in the dark and around 1,880 millivolts in a normally lit room. We used those measurements to put the readings on a scale from 0 to 100. When I set the dashboard to 70, I’m choosing a point on that scale.</p>
+      <p>Small fluctuations could otherwise cause the output to change on every reading. The controller smooths the measurement by moving partway from its previous estimate toward each new sample.</p>
     </section>
     <section class="copy">
-      <h2>How we planned to demonstrate it</h2>
-      <p>Our final presentation called for showing the lamp and display in their starting state, shading the photoresistors, then moving an object in front of the distance sensor. Those actions give a viewer a way to see which input is changing.</p>
-      <p>To isolate each response, the useful comparison is to keep distance fixed while changing light, then hold the lighting steady while changing distance.</p>
+      <h2>Closing the loop</h2>
+      <p>Suppose the requested brightness is 70 and the filtered reading is 50. The controller uses the 20-point difference to calculate how hard to drive the LEDs. As the measured light approaches the target, the requested output falls.</p>
+      <p>Pulse-width modulation controls how much of each cycle the LEDs spend on. The firmware also checks whether the lamp should be active at all. The proximity check can hold the output at zero even when the desk is dark.</p>
     </section>
-    <aside class="copy draft-notes" aria-label="Missing project details">
-      <h2>[TO BE ADDED]</h2>
-      <ul>
-        <li><strong>Calibration and control.</strong> Explain what the original firmware calibrated, when it did so and how it combined the two inputs. Include one actual pair of readings and the resulting duty cycle.</li>
-        <li><strong>Demonstration.</strong> Add a photo showing sensor placement and the display, plus footage or observations from each test. Confirm which display and wiring tasks each teammate handled.</li>
-      </ul>
-    </aside>
+    <section class="copy">
+      <h2>A dashboard served by the lamp</h2>
+      <p>We originally planned to put a small screen on the lamp. Once I had the controls and sensor readings working in a browser, we dropped the screen. I could already check everything from my phone.</p>
+      <p>I built the dashboard into the ESP32 firmware. A phone or laptop connects to the lamp’s Wi-Fi network and loads the page directly from the board. The slider sets the target light level. You can also switch between warm and cool LEDs and turn occupancy sensing on or off.</p>
+      <p>The ESP32 saves those preferences in flash memory. Unplugging the lamp and reconnecting it restores the previous settings without a computer attached.</p>
+    </section>
+    <figure class="project-photo square">
+      <img src="lamp-dashboard.png" loading="lazy" alt="Lamp dashboard with target brightness set to 70 percent, warm LEDs and occupancy sensing enabled">
+      <figcaption><strong>The dashboard I built</strong>Rendered from the firmware’s HTML using sample settings and a simulated distance reading.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>Can the sensor tell when I leave?</h2>
+      <p>When I rolled my chair away from the desk, the distance sensor sometimes picked up the wall behind me. With the lamp mounted, we measured 499–633 mm with someone seated and 1,404–1,427 mm with the chair out of view.</p>
+      <p>We used different thresholds for arriving and leaving. Half a second within 900 mm confirmed someone was present. Readings beyond 1,200 mm had to persist for five seconds to confirm absence. That gave me room to shift in my chair without the lamp flicking off.</p>
+    </section>
+    <section class="copy">
+      <h2>Why waking up needed a laptop</h2>
+      <p>The ESP32 woke up, but the lamp and Wi-Fi sometimes stayed off until we reopened the USB serial monitor. The wake log told us the distance sensor had already done its job.</p>
+      <p>We suspected the firmware was waiting to send debug messages. We removed those waits and skipped messages when the USB buffer was full. After that change, the lamp and dashboard came back without the serial monitor.</p>
+      <p>In our final demonstration, the lamp adjusted to changes in light, responded to occupancy, woke from sleep and restored its saved settings.</p>
+      <p><a class="more" href="https://github.com/aryangupta1011/Adaptive-Desk-Lamp">View firmware and schematics on GitHub →</a></p>
+    </section>
     <a class="next" href="05.html">Next · RISC-V Image Processor <b>→</b></a>
   </article>
 </main>

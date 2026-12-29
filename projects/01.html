@@ -6,6 +6,8 @@
   <title>Flight Telemetry Bridge — Aryan Gupta</title>
   <link rel="stylesheet" href="../style.css?v=cases1">
   <script src="../site.js?v=swipe2" defer></script>
+  <link rel="stylesheet" href="examples.css?v=bridge1">
+  <script defer src="examples.js"></script>
 </head>
 <body data-project="01">
 <header></header>
@@ -13,49 +15,81 @@
   <article>
     <a class="back" href="../index.html#work">← All projects</a>
     <h1>Flight Telemetry Bridge</h1>
-    <p>I wrote the ESP32 firmware that carries telemetry from a Teensy flight controller to a ground station and sends commands back while the telemetry stream is still running.</p>
-    <div class="context">Georgia Tech Propulsive Landers · Guidance, Navigation, and Control · 2026<br>C++ · ESP32 · Teensy · UART · COBS · UDP over Wi-Fi</div>
-    <figure>
-      <svg class="preview" data-art="01" viewBox="0 0 220 70" aria-hidden="true"></svg>
-      <figcaption><strong>Teensy → ESP32 → Ground station</strong>The upper path carries telemetry. Commands travel in the opposite direction.</figcaption>
+    <p>I built the ESP32 bridge that sent flight data to our ground computer and carried commands back to the test vehicle.</p>
+    <div class="context">Georgia Tech Propulsive Landers · 2026<br>C++ · PlatformIO · ESP32 · UART · UDP over Wi-Fi</div>
+    <section class="copy">
+      <h2>Testing the lander’s flight algorithms</h2>
+      <p>Our team wanted to see how the main lander’s flight algorithms behaved with a real engine. We used a separate monopropellant vehicle for that work. During a test, the team needed to see what the vehicle was doing and send instructions back while the data was still coming in.</p>
+      <p>My teammates were working on the Teensy flight computer and the ground application. I designed the link between them and wrote the ESP32 firmware. The trickiest part was deciding when a message was complete.</p>
+    </section>
+    <figure class="project-photo"><video style="display:block;width:100%;max-height:68vh;border-radius:16px" playsinline controls preload="none" poster="flight.jpg" src="flight-test.mp4"></video><figcaption>The team’s monopropellant test vehicle in the indoor test enclosure. Team footage · 6.5 seconds · Silent</figcaption></figure>
+    <figure class="lab bridge-map">
+      <h3>From the vehicle to the ground and back</h3>
+      <div class="route"><span>Telemetry</span></div>
+      <div class="devices">
+        <div>
+          <svg viewBox="0 0 64 48" aria-hidden="true">
+            <rect x="5" y="10" width="54" height="28" rx="3"/><path d="M5 18h10v12H5m20-13h14v14H25zM47 18h5m-5 6h5m-5 6h5"/>
+            <path stroke-dasharray="1 5" d="M12 14h43M12 34h43"/>
+          </svg>
+          <b>Teensy 4.1</b>Flight computer
+        </div>
+        <span>UART</span>
+        <div class="hub">
+          <svg viewBox="0 0 64 48" aria-hidden="true">
+            <rect x="12" y="7" width="40" height="34" rx="4"/><path d="M23 16q9-7 18 0m-14 5q5-4 10 0m-5 5v.5M23 35h18M6 14h6m-6 7h6m-6 7h6m-6 7h6m40-21h6m-6 7h6m-6 7h6m-6 7h6"/>
+          </svg>
+          <b>ESP32</b>Firmware bridge
+        </div>
+        <span>UDP over Wi-Fi</span>
+        <div>
+          <svg viewBox="0 0 64 48" aria-hidden="true">
+            <rect x="9" y="6" width="46" height="31" rx="3"/><path d="M3 37h58l-4 5H7zM16 23h8l4-9 6 16 4-7h10"/>
+          </svg>
+          <b>Ground computer</b>Control software
+        </div>
+      </div>
+      <div class="route reverse"><span>Control commands</span></div>
+      <figcaption>My firmware ran on the ESP32. It sent telemetry from the Teensy to the ground computer and passed commands back over the same two links.</figcaption>
     </figure>
     <section class="copy">
-      <h2>One bridge, two kinds of traffic</h2>
-      <p>The flight controller sends a stream of bytes over a serial connection. The ground station receives individual network messages. My part of the team’s system was the software between them. I independently developed the C++ firmware on the ESP32 that connects those two interfaces.</p>
-      <div class="detail-block">
-        <h3>Communication paths</h3>
-        <dl>
-          <div><dt>Flight data</dt><dd>Teensy → UART → ESP32 → UDP over Wi-Fi → ground station</dd></div>
-          <div><dt>Commands</dt><dd>Ground station → Wi-Fi → ESP32 → UART → Teensy</dd></div>
-        </dl>
-      </div>
+      <h2>Where does one message end?</h2>
+      <p>On the Teensy side, the ESP32 reads a stream of bytes over UART. On the ground side, the computer receives individual UDP packets over Wi-Fi. Those boundaries don’t line up automatically. A single read might give me half a message, or the end of one and the beginning of the next.</p>
+      
+      <p>I designed the bridge around a framing convention called COBS. It keeps zero bytes out of the encoded data, so a zero can mark the end of a message. That gave me a way to find the boundary without having to understand every sensor reading inside the packet.</p>
+      <p>What if the zero never arrives? Once the buffer fills up at 1,024 bytes, I discard the oversized frame and keep skipping bytes until the next zero. Starting over immediately at byte 1,025 could make the tail of a broken message look like a new one.</p>
+    </section>
+    <figure class="lab"><h3>Follow a message through the bridge</h3><div class="stream"><b>Teensy · UART input</b><div id="wire"></div><b>ESP32 · Waiting in memory</b><div id="buffer"></div><b>Ground computer · UDP packets</b><div id="packets"></div></div><label for="step">Scrub through the serial reads</label><input id="step" type="range" min="1" max="4" value="2"><p id="story" aria-live="polite"></p><figcaption>Illustrative bytes in hexadecimal. Blue and green distinguish two messages. Each orange 00 marks the end of a frame.</figcaption></figure>
+    <section class="copy">
+      <h2>Making time for commands</h2>
+      <p>I didn’t want a steady stream of telemetry to keep the ESP32 busy while a command waited to go back to the vehicle. I capped serial input at 256 bytes per pass through the loop. That gives the firmware regular chances to check the other direction.</p>
+      <p>On the return path, the bridge forwarded the UDP payload to the Teensy. If the serial port could only accept part of a command, the firmware kept track of where to continue on the next pass.</p>
+    </section>
+    <section class="copy"><h2>Why a read limit isn’t a packet limit</h2><p>A 600-byte frame needs at least three passes through the serial input loop. The first two can each collect 256 bytes, leaving 88 for the third. The ESP32 keeps the partial frame between passes, so it can still send all 600 bytes together.</p><p>That separation let me limit how long one direction occupied the loop without forcing the flight computer to send smaller messages.</p></section>
+    <figure class="lab bridge-size">
+      <h3>One 600-byte frame</h3>
+      <div>UART input · Three passes</div>
+      <div class="reads"><span>256</span><span>256</span><span>88</span></div>
+      <div class="join" aria-hidden="true"></div>
+      <div class="payload">600 bytes</div>
+      <div>UDP output · One packet</div>
+      <figcaption>The ESP32 keeps the first 512 bytes in memory until the final 88 arrive. It then sends the complete frame in one UDP packet.</figcaption>
+    </figure>
+    <section class="copy">
+      <h2>When the Wi-Fi connection drops</h2>
+      <p>If Wi-Fi drops during a test, what should the ground computer see when it reconnects? I wanted the first readings to describe what the vehicle was doing now. Replaying a backlog could make old readings look current.</p>
+      <p>I chose to clear pending data when the connection dropped. That leaves a gap in the telemetry record. For this bridge, I prioritized getting back to current readings over replaying buffered data. This also means the bridge alone cannot guarantee that every command arrives.</p>
     </section>
     <section class="copy">
-      <h2>Finding the end of a message</h2>
-      <p>The ESP32 has to decide which bytes belong in a datagram. Reading whatever happens to be available on UART could split a message across two datagrams or combine several messages into one.</p>
-      <p>I used Consistent Overhead Byte Stuffing (COBS) to frame binary messages. The encoding keeps the delimiter out of the encoded payload, so the receiver can recognize a boundary even when the original data contains that byte. I forwarded each complete telemetry message as a single UDP datagram.</p>
+      <h2>Designing around two moving targets</h2>
+      <p>When I started the bridge, my teammates were still working on both ends of the link. I made the serial rate and network ports configurable so agreeing on a new setting wouldn’t require rewriting the forwarding loop.</p>
+      <p>I kept the framing choice configurable too. A fixed-size packet is easy to split when every message has the same length. A delimiter lets the bridge handle different lengths, provided both endpoints agree on how the end of a message is marked.</p>
     </section>
     <section class="copy">
-      <h2>When the serial stream never goes quiet</h2>
-      <p>Reading until the serial buffer is empty sounds reasonable until new bytes arrive as quickly as the loop consumes them. A command waiting on the network side could then sit behind an uninterrupted stream of flight data.</p>
-      <p>I separated the receive and transmit buffers and limited the serial work in each pass. That gives the firmware a chance to service the other direction even when more serial bytes are available.</p>
-      <div class="detail-block">
-        <h3>Illustrative example · One frame across two passes</h3>
-        <dl>
-          <div><dt>First pass</dt><dd>The serial budget runs out partway through a frame. The partial frame stays buffered.</dd></div>
-          <div><dt>Between reads</dt><dd>The loop has an opportunity to handle a ground command.</dd></div>
-          <div><dt>Next pass</dt><dd>If the remaining bytes and delimiter arrive, the bridge can forward the completed message in one datagram.</dd></div>
-        </dl>
-      </div>
-      <p>The byte limit governs how long the loop spends reading. The delimiter governs how much data belongs in each message. Those two decisions can be made independently.</p>
+      <h2>What the team tested</h2>
+      <p>The team successfully used the bridge on the monopropellant vehicle. I worked on the ESP32 firmware, and my teammates handled integration and testing. The link below goes to the version I handed off.</p>
+      <p><a class="more" href="https://github.com/Propulsive-Landers-GT/monoprop-firmware/tree/3339816143b0de8ffeac45958fed7d0a1a52b48d/esp32Firmware">View my ESP32 firmware on GitHub →</a></p>
     </section>
-    <aside class="copy draft-notes" aria-label="Missing project details">
-      <h2>[TO BE ADDED]</h2>
-      <ul>
-        <li><strong>Firmware settings.</strong> Add the original UART rate, buffer sizes, per-pass byte limit and the reason for that limit.</li>
-        <li><strong>Bench evidence.</strong> Add a labeled hardware photo and an approved serial or network capture showing a telemetry frame and a return command under load. Include measured command latency only if it was recorded.</li>
-      </ul>
-    </aside>
     <a class="next" href="02.html">Next · Telco Order Tower <b>→</b></a>
   </article>
 </main>

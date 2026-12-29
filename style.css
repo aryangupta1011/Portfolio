@@ -233,3 +233,14 @@ footer p {font-size:clamp(17px,1.6vw,21px);line-height:1.5;max-width:560px;margi
 .draft-notes li {margin-top:12px}
 .draft-notes strong {font-weight:550;color:var(--ink)}
 @media(max-width:560px){.detail-block dl div{grid-template-columns:1fr;gap:4px}.copy p{font-size:17px}}
+
+article .project-photo {background:none;padding:0;margin:48px auto;max-width:850px}
+.project-photo a {display:block}
+.project-photo img {display:block;width:100%;height:auto;border-radius:15px;margin:auto}
+.project-photo figcaption {margin:16px auto 0;max-width:660px;line-height:1.5}
+.project-photo.portrait {max-width:425px}
+.project-photo.square {max-width:590px}
+.project-photo+.copy {margin-top:48px}
+.project-photo.pair {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.project-photo.pair figcaption {grid-column:1/-1;margin-top:2px}
+@media(max-width:620px){.project-photo.pair {grid-template-columns:1fr}}
