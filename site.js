@@ -68,6 +68,7 @@ function drawScale() {
   const marker = rail.firstElementChild;
   const nativeScroll = CSS.supports('animation-timeline: scroll(root block)');
   const title = hero?.querySelector('div');
+  rail.classList.toggle('native-progress',nativeScroll);
   let w,h,r,dpr,light,ink,titleHeight,distance,previous,pending;
   // Precompute tick positions once on phones. Scroll-driven transform and
   // opacity animations avoid repainting a full-height high-DPI canvas.
@@ -131,44 +132,52 @@ function drawScale() {
     h = hero?.clientHeight || 1;
     r = Math.min(h*.39,w*.42);
     titleHeight = title?.offsetHeight || 0;
-    distance = Math.max(1,root.scrollHeight-innerHeight);
+    distance = Math.max(1,root.scrollHeight-root.clientHeight);
     light = root.dataset.theme === 'light';
     ink = getComputedStyle(root).getPropertyValue('--ink');
     dpr = Math.min(devicePixelRatio,mobile.matches ? 1.5 : 2);
     cursor = null;
+    rail.style.setProperty("--travel", (w-16)+"px");
     buildTicks();
     previous = undefined;
     queue();
   }
-  // The marker starts at the dial centre. Hide its inward sweep until
-  // the entire ruler has reached the header and progress moves right.
-  let cursor = null, lastFrame = 0, wasVisible = false;
-  function positionMarker(offset, turn, time) {
-    const progress = clamp(offset / distance);
-    const target = (w-16) * (.5 + (progress-.5)*turn);
+  // The marker has no leftward animation. Park it invisibly at the centre
+  // until the dial has flattened, then reveal it at the current progress.
+  let cursor = null, lastFrame = 0;
+  function positionMarker(offset,time) {
     const reveal = hero ? clamp((offset-h*.58)/32) : 1;
-    rail.style.opacity = reveal;
-    // Interpolate fractional CSS pixels between irregular phone scroll events.
-    // Reset on hidden frames, large jumps and reduced motion.
-    if (!mobile.matches || reduce.matches || !reveal || !wasVisible || cursor === null ||
-        Math.abs(target-cursor) > w*.15) {
-      cursor = target;
-    } else {
-      const dt = Math.min(32, Math.max(1,time-lastFrame));
-      cursor += (target-cursor) * (1-Math.exp(-dt/34));
-      if (Math.abs(target-cursor) < .005) cursor = target;
-      else queue();
+    if (!reveal) {
+      rail.style.visibility = 'hidden';
+      rail.style.opacity = 0;
+      cursor = null;
+      marker.style.transform = 'translate3d('+((w-16)/2)+'px,0,0)';
+      return;
     }
-    wasVisible = reveal > 0;
-    lastFrame = time;
-    marker.style.transform = 'translate3d('+cursor+'px,0,0)';
+    // Native scroll timelines keep moving with a fling even when JS is busy.
+    // On older phones smooth only small steps and cap the error below 1px.
+    if (!nativeScroll || !mobile.matches) {
+      const target = (w-16)*clamp(offset/distance);
+      const delta = cursor === null ? Infinity : Math.abs(target-cursor);
+      if (!mobile.matches || reduce.matches || delta >= 1 || delta < .005) {
+        cursor = target;
+      } else {
+        const dt = Math.min(32, Math.max(1,time-lastFrame));
+        cursor += (target-cursor)*(1-Math.exp(-dt/34));
+        queue();
+      }
+      lastFrame = time;
+      marker.style.transform = 'translate3d('+cursor+'px,0,0)';
+    }
+    rail.style.opacity = reveal;
+    rail.style.visibility = 'visible';
   }
   function paint(time) {
     pending = false;
     const offset = Math.max(0,scrollY);
     const turn = hero ? clamp(offset/(h*.58)) : 1;
     const t = reduce.matches ? Number(turn===1) : turn;
-    positionMarker(offset,turn,time);
+    positionMarker(offset,time);
     // Once unrolled the ticks are static. Only the marker needs to move.
     if (driven || previous === t) return;
     previous = t;
@@ -234,7 +243,7 @@ function drawScale() {
   if (title) observer.observe(title);
   addEventListener('resize', () => {
     if (root.clientWidth !== w || Math.min(devicePixelRatio,mobile.matches ? 1.5 : 2) !== dpr) measure();
-    else distance = Math.max(1,root.scrollHeight-innerHeight);
+    else distance = Math.max(1,root.scrollHeight-root.clientHeight);
     queue();
   });
   new MutationObserver(measure).observe(root,{attributeFilter:['data-theme']});
