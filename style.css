@@ -29,7 +29,7 @@ nav a:hover,.logo:hover {color:var(--link)}
 main,footer {text-align:center}
 .hero {position:relative;display:grid;place-items:center;height:calc(100svh - 63px);min-height:400px;padding-bottom:0}
 .explore {position:absolute;bottom:8%;gap:10px;font-size:16px;color:var(--link)}
-.explore span {display:grid;place-items:center;border:1px solid;border-radius:50%;width:26px;height:26px}
+.explore svg {display:block;flex:none}
 #work,#about,footer {padding:clamp(76px,9vw,145px) 5%}
 #work,footer {background:var(--panel)}
 .grid {display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:970px;margin:42px auto 0}
@@ -52,7 +52,7 @@ article .media {aspect-ratio:16/9;border-radius:20px;background:var(--panel)}
   html {scroll-behavior:smooth}
   .card:is(:hover,:focus-visible) {transform:translateY(-5px);box-shadow:0 14px 36px #0001}
   a:is(:hover,:focus-visible) b {transform:translateX(6px)}
-  .explore:is(:hover,:focus-visible) span {transform:translateY(5px)}
+  .explore:is(:hover,:focus-visible) svg {transform:translateY(5px)}
 }
 
 .theme {border:0;padding:0;color:inherit;cursor:pointer;width:40px;height:40px}
@@ -93,7 +93,7 @@ article .media {aspect-ratio:16/9;border-radius:20px;background:var(--panel)}
 .preview .pulse {stroke:var(--link);stroke-width:2.25;stroke-linecap:round;stroke-dasharray:17 83}
 .preview .node {fill:var(--paper)}
 @media(prefers-reduced-motion:no-preference) {
-  b,.explore span {transition:transform .32s ease}
+  b,.explore svg {transition:transform .32s ease}
   .preview .pulse {animation:route 2.6s linear infinite}
   .card:is(:hover,:focus-visible) .preview {color:var(--link)}
   .card:is(:hover,:focus-visible) .pulse {stroke-dasharray:32 68}
